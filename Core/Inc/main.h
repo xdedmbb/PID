@@ -59,6 +59,16 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 /* USER CODE BEGIN Private defines */
 
+
+//More Includes
+//C库
+#include "stdio.h"
+#include "string.h"
+//BSP
+#include "delay.h"
+#include "i2c.h"
+#include "u8g2_stm32_hw_iic.h"
+
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus
