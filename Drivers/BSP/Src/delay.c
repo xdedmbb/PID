@@ -3,12 +3,14 @@
  *
  *  Created on: Jul 14, 2024
  *      Author: 废话文学创始人
+ *     version: v1.0
  */
 
 #include <delay.h>
 
 #define us (HAL_RCC_GetSysClockFreq()/1000000)
 
+//#define DWT_INIT
 /**
  * DWT使能，并开始计数
  * 说明：使用由DWT产生的delay函数前需要使用此函数进行硬件初始化
@@ -56,3 +58,17 @@ void HAL_DWT_Delay_ms(uint32_t nms)
 	}
 }
 
+void delay_ns(uint32_t nns){
+#ifdef DWT_INIT
+    HAL_DWT_Delay_us(nns);
+#else
+    assert_param(0);
+#endif
+}
+void delay_ms(uint32_t nms){
+#ifdef DWT_INIT
+    HAL_DWT_Delay_ms(nms);
+#else
+    HAL_Delay(nms);
+#endif
+}

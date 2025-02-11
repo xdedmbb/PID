@@ -57,17 +57,28 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define LED1_Pin GPIO_PIN_13
+#define LED1_GPIO_Port GPIOC
+#define K1_Pin GPIO_PIN_10
+#define K1_GPIO_Port GPIOB
+#define K2_Pin GPIO_PIN_11
+#define K2_GPIO_Port GPIOB
+#define K3_Pin GPIO_PIN_11
+#define K3_GPIO_Port GPIOA
+#define K4_Pin GPIO_PIN_12
+#define K4_GPIO_Port GPIOA
 /* USER CODE BEGIN Private defines */
 
 
 //More Includes
-//C库
+//C lib
 #include "stdio.h"
 #include "string.h"
 //BSP
 #include "delay.h"
 #include "i2c.h"
 #include "u8g2_stm32_hw_iic.h"
+#include "keyled.h"
 
 /* USER CODE END Private defines */
 
