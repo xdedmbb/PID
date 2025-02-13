@@ -99,10 +99,14 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     while (1) {
-//        if(ReadKey1_block()==KEY_ON){
-//            LED1_TOGGLE();
-//        }
-        delay_ms(500);
+//        ReadKey_block();
+        ReadKey_unblock(20);
+        delay_ms(1);
+        uint32_t key =  KeyState_Receive();
+        if(key & K1_MASK ){
+            LED1_TOGGLE();
+        }
+//        delay_ms(500);
 //        static int count = 0;
 //        count++;
 //        HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);

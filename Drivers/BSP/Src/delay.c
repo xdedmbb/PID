@@ -18,13 +18,11 @@
 void HAL_DWT_init(void)
 {
 	//使能DWT
-	CoreDebug->DEMCR = (CoreDebug->DEMCR&(~CoreDebug_DEMCR_TRCENA_Msk))|
-			((1U<<CoreDebug_DEMCR_TRCENA_Pos)&CoreDebug_DEMCR_TRCENA_Msk);
+	CoreDebug->DEMCR = (CoreDebug->DEMCR)|CoreDebug_DEMCR_TRCENA_Msk;
 	//清空CYC计数寄存器的值
 	DWT->CYCCNT = (uint32_t)0u;
 	//启用CYC计时器
-	DWT->CTRL = (DWT->CTRL&(~DWT_CTRL_CYCCNTENA_Msk))|
-			((1U<<DWT_CTRL_CYCCNTENA_Pos)&DWT_CTRL_CYCCNTENA_Msk);
+	DWT->CTRL = (DWT->CTRL)|DWT_CTRL_CYCCNTENA_Msk;
 }
 /**
  * 使用DWT的阻塞us级延时
