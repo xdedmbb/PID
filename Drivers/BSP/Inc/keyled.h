@@ -40,6 +40,6 @@
  */
 void ReadKey_block(void);
 void ReadKey_unblock(uint32_t division);
-uint32_t KeyState_Receive(void);
-void ActionKeyState(uint32_t KeyValue);
+uint32_t KeyFlag_Receive(void);
+void ActionKeyFlag(uint32_t KeyFlag);
 #endif /*__ KEYLED_H__ */

@@ -56,7 +56,18 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+void K1_Action(){
+    LED1_TOGGLE();
+}
+void K2_Action(){
+    LED1_TOGGLE();
+}
+void K3_Action(){
+    LED1_TOGGLE();
+}
+void K4_Action(){
+    LED1_TOGGLE();
+}
 /* USER CODE END 0 */
 
 /**
@@ -100,12 +111,9 @@ int main(void)
   /* USER CODE BEGIN WHILE */
     while (1) {
 //        ReadKey_block();
-        ReadKey_unblock(20);
-        delay_ms(1);
-        uint32_t key =  KeyState_Receive();
-        if(key & K1_MASK ){
-            LED1_TOGGLE();
-        }
+        ReadKey_unblock(1);
+        delay_ms(100);
+        ActionKeyFlag(KeyFlag_Receive());
 //        delay_ms(500);
 //        static int count = 0;
 //        count++;
