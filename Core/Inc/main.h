@@ -59,10 +59,16 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LED1_Pin GPIO_PIN_13
 #define LED1_GPIO_Port GPIOC
+#define PWMA_Pin GPIO_PIN_0
+#define PWMA_GPIO_Port GPIOA
 #define K1_Pin GPIO_PIN_10
 #define K1_GPIO_Port GPIOB
 #define K2_Pin GPIO_PIN_11
 #define K2_GPIO_Port GPIOB
+#define AIN1_Pin GPIO_PIN_12
+#define AIN1_GPIO_Port GPIOB
+#define AIN2_Pin GPIO_PIN_13
+#define AIN2_GPIO_Port GPIOB
 #define K3_Pin GPIO_PIN_11
 #define K3_GPIO_Port GPIOA
 #define K4_Pin GPIO_PIN_12
@@ -77,10 +83,12 @@ void Error_Handler(void);
 //BSP
 #include "delay.h"
 #include "i2c.h"
-#include "adc.h"
 #include "u8g2_stm32_hw_iic.h"
 #include "keyled.h"
+#include "adc.h"
 #include "RP.h"
+#include "tim.h"
+#include "motor.h"
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus
