@@ -1,3 +1,9 @@
+/*
+ * u8g2_stm32_hw_iic.c
+ *      Date  : 25.2.24
+ *      Author: 废话文学创始人
+ *     version: v1.0
+ */
 #include "u8g2_stm32_hw_iic.h"
 
 uint8_t u8x8_byte_hw_i2c(u8x8_t *u8x8, uint8_t msg, uint8_t arg_int, void *arg_ptr)

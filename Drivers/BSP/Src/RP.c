@@ -1,0 +1,36 @@
+/*
+ * RP.c
+ *
+ *  Created on: 25.2.24
+ *      Author: 废话文学创始人
+ *     version: v1.0
+ */
+
+#include "RP.h"
+
+//存放RP值的变量
+uint16_t RP_value[RP_NUMBER];
+/**
+ * RP初始化 进行电压校准
+ */
+void RP_init(void){
+    HAL_ADCEx_Calibration_Start(&hadc2);
+}
+/**
+ * 阻塞读取RP的值
+ */
+void RP_Read_block(void){
+    for (int i = 0;i< sizeof(RP_value)/sizeof(RP_value[0]);i++){
+        HAL_ADC_Start(&hadc2);
+        HAL_ADC_PollForConversion(&hadc2,HAL_MAX_DELAY);
+        RP_value[i] = HAL_ADC_GetValue(&hadc2);
+    }
+}
+/**
+ * 获取某一个RP的值
+ * @param RP_n RP的编号，从1开始
+ * @return 对应RP编号的值
+ */
+uint16_t RP_Get_value(uint8_t RP_n){
+    return RP_value[RP_n-1];
+}

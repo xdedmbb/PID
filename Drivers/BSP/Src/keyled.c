@@ -1,3 +1,10 @@
+/*
+ * keyled.c
+ *      Date  : 25.2.24
+ *      Author: 废话文学创始人
+ *     version: v1.0
+ */
+
 #include "keyled.h"
 
 uint32_t KeyFlag = 0x0000;

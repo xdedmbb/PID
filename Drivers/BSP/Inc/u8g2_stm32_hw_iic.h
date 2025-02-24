@@ -1,3 +1,10 @@
+/*
+ * u8g2_stm32_hw_iic.h
+ *      Date  : 25.2.24
+ *      Author: 废话文学创始人
+ *     version: v1.0
+ */
+
 #ifndef __U8G2_STM32_HW_IIC_H__
 #define __U8G2_STM32_HW_IIC_H__
 
