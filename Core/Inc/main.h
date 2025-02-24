@@ -89,6 +89,7 @@ void Error_Handler(void);
 #include "RP.h"
 #include "tim.h"
 #include "motor.h"
+#include "encoder.h"
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

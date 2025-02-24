@@ -14,4 +14,4 @@
 void Motor_init(void);
 void Motor_set_PWM(int pwm);
 
-#endif /* __motor_H_ */
+#endif /* __MOTOR_H_ */
