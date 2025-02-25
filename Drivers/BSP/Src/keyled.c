@@ -102,7 +102,10 @@ uint32_t KeyFlag_Receive(void){
     KeyFlag = 0x0000;
     return temp;
 }
-
+/**
+ * 不同按键的回调函数
+ * @param KeyCallBack 某个按键对应的回调函数
+ */
 static void SomeKeyAction(void (*KeyCallBack)(void)){
     KeyCallBack();
 }

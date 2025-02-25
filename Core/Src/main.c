@@ -47,8 +47,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-extern uint32_t KeyFlag;
-extern KEY KEYS[KEYNUMMER];
+extern int16_t speed;
 int pwm = 0;
 uint16_t value1 = 0;
 uint16_t value2 = 0;
@@ -71,6 +70,7 @@ void K1_Action() {
     LED1_TOGGLE();
     pwm = pwm + 100;
 }
+
 void K2_Action() {
     LED1_TOGGLE();
     pwm = pwm - 100;
@@ -84,11 +84,12 @@ void K3_Action() {
 void K4_Action() {
     LED1_TOGGLE();
 }
+
 void Key_init() {
-    Key_Register(K1_GPIO_Port,K1_Pin,K1_MASK,K1_Action);
-    Key_Register(K2_GPIO_Port,K2_Pin,K2_MASK,K2_Action);
-    Key_Register(K3_GPIO_Port,K3_Pin,K3_MASK,K3_Action);
-    Key_Register(K4_GPIO_Port,K4_Pin,K4_MASK,K4_Action);
+    Key_Register(K1_GPIO_Port, K1_Pin, K1_MASK, K1_Action);
+    Key_Register(K2_GPIO_Port, K2_Pin, K2_MASK, K2_Action);
+    Key_Register(K3_GPIO_Port, K3_Pin, K3_MASK, K3_Action);
+    Key_Register(K4_GPIO_Port, K4_Pin, K4_MASK, K4_Action);
 }
 
 /* USER CODE END 0 */
@@ -153,16 +154,17 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     while (1) {
-//        -------------------------key test------------------------------------
-//        ReadOneKey_block(KEYS[2]);
-//        if(KeyFlag & KEYS[2].KeyMask){
-//            KeyFlag = 0;
-//            LED1_TOGGLE();
-//        }
         ActionKeyFlag(KeyFlag_Receive());
-        delay_ms(50);
-//        delay_ms(500);
-
+        Motor_set_PWM(pwm);
+        //oled show
+        u8g2_ClearBuffer(&u8g2);
+        sprintf(oled_print_buf, "speed control");
+        u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
+        sprintf(oled_print_buf, "PWM: %d",pwm);
+        u8g2_DrawStr(&u8g2, 0, 20, oled_print_buf);
+        sprintf(oled_print_buf, "Speed: %d",speed);
+        u8g2_DrawStr(&u8g2, 0, 30, oled_print_buf);
+        u8g2_UpdateDisplay(&u8g2);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

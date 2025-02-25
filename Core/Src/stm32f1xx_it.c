@@ -41,7 +41,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-
+int16_t speed = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -230,7 +230,13 @@ void USART1_IRQHandler(void)
 /* USER CODE BEGIN 1 */
 //each 1ms trigger
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
+    static uint8_t count = 0;
     if(htim == &htim1){
+        count ++;
+        if(count >= 50){
+            count = 0;
+            speed = Encoder_Read_and_clear();
+        }
         ReadKey_unblock(50);
     }
 }
