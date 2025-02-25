@@ -7,60 +7,77 @@
 
 #include "keyled.h"
 
+KEY KEYS[KEYNUMMER] = {0};
+uint8_t keyused = 0;
+
 uint32_t KeyFlag = 0x0000;
 uint32_t LastKeysValue = 0 ,CurKeysValue = 0;
 
 /**
- * 阻塞读取某一按键值
- * @param GPIOx：      按键对应的GPIO端口 
- * @param GPIO_Pin：   按键对应的GPIO引脚 
- * @param KeyMask：    使用哪一位记录按键是否被按下
+ * 按键注册
+ * @param GPIOx         按键对应端口
+ * @param GPIO_Pin      按键对应管脚
+ * @param KeyMask       细节查看keyled.h文件
+ * @param KeyAction     按键单击的回调函数
+ * @return
  */
-static void ReadOneKey_block(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin,uint32_t KeyMask){
-    if (HAL_GPIO_ReadPin(GPIOx,GPIO_Pin) == KEY_ON) {
+uint8_t Key_Register(GPIO_TypeDef *GPIOx,uint16_t GPIO_Pin,uint32_t KeyMask,void (*KeyAction)(void)){
+#ifdef USE_FULL_ASSERT
+    assert_param(IS_GPIO_ALL_INSTANCE(GPIOx));
+    assert_param(IS_GPIO_PIN(GPIO_Pin));
+    assert_param(IS_KEYMASK(KeyMask));
+#else
+    if(!IS_GPIO_ALL_INSTANCE(GPIOx)) return 0;
+    if(!IS_GPIO_PIN(GPIO_Pin)) return 0;
+    if(!IS_KEYMASK(KeyMask)) return 0;
+#endif
+    if(keyused >= KEYNUMMER) return 0;
+    if(KeyAction == NULL) return 0;
+    KEYS[keyused].GPIOx = GPIOx;
+    KEYS[keyused].GPIO_Pin = GPIO_Pin;
+    KEYS[keyused].KeyMask = KeyMask;
+    KEYS[keyused].KeyAction = KeyAction;
+    keyused ++;
+    return 1;
+}
+
+/**
+ * 阻塞读取某一按键值
+ * @param key
+ */
+void ReadOneKey_block(KEY key){
+    if (HAL_GPIO_ReadPin(key.GPIOx,key.GPIO_Pin) == KEY_ON) {
         delay_ms(20);
-        if (HAL_GPIO_ReadPin(GPIOx,GPIO_Pin) == KEY_ON) {
-            KeyFlag = KeyFlag|(KeyMask);
-            while (HAL_GPIO_ReadPin(GPIOx,GPIO_Pin) == KEY_ON);
+        if (HAL_GPIO_ReadPin(key.GPIOx,key.GPIO_Pin) == KEY_ON) {
+            KeyFlag = KeyFlag|(key.KeyMask);
+            while (HAL_GPIO_ReadPin(key.GPIOx,key.GPIO_Pin) == KEY_ON);
         }
     }
 }
 /**
  * 阻塞读取所有按键值
- * @return  KeyFlag
+ * @note 标志存入KeyFlag
  */
 void ReadKey_block(void){
-#ifdef K1_Pin
-    ReadOneKey_block(K1_GPIO_Port,K1_Pin,K1_MASK);
-#endif
-#ifdef K2_Pin
-    ReadOneKey_block(K2_GPIO_Port,K2_Pin,K2_MASK);
-#endif
-#ifdef K3_Pin
-    ReadOneKey_block(K3_GPIO_Port,K3_Pin,K3_MASK);
-#endif
-#ifdef K4_Pin
-    ReadOneKey_block(K4_GPIO_Port,K4_Pin,K4_MASK);
-#endif
+    for(int i = 0; i < keyused ;i++){
+        ReadOneKey_block(KEYS[i]);
+    }
 }
 /**
  * 非阻塞读取某一按键值
- * @param GPIOx：      按键对应的GPIO端口
- * @param GPIO_Pin：   按键对应的GPIO引脚
- * @param KeyMask：    使用哪一位记录按键是否被按下
- * @return
  */
-static void ReadOneKey_unblock(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin,uint32_t KeyMask){
-    if(HAL_GPIO_ReadPin(GPIOx,GPIO_Pin)==KEY_ON)
-        CurKeysValue = CurKeysValue|(KeyMask);
+static void ReadOneKey_unblock(KEY key){
+    if(HAL_GPIO_ReadPin(key.GPIOx,key.GPIO_Pin)==KEY_ON)
+        CurKeysValue = CurKeysValue|(key.KeyMask);
     else
-        CurKeysValue = CurKeysValue&(~KeyMask);
-    if(((CurKeysValue&KeyMask)==0)&&((LastKeysValue&KeyMask)!=0))
-        KeyFlag = KeyFlag|(KeyMask);
+        CurKeysValue = CurKeysValue&(~key.KeyMask);
+    if(((CurKeysValue&key.KeyMask)==0)&&((LastKeysValue&key.KeyMask)!=0))
+        KeyFlag = KeyFlag|(key.KeyMask);
 }
 /**
  * 非阻塞式按键扫描
  * @param division 控制函数的实际执行次数
+ * @note  标志存入KeyFlag
  * @note  无滤波算法，当实际扫描间隔大于与20ms即可去抖
  * @note  建议扫描时间在20ms~100ms内
  */
@@ -70,18 +87,9 @@ void ReadKey_unblock(uint32_t division){
     if(count >= division){
         count = 0;
         LastKeysValue = CurKeysValue;
-#ifdef K1_Pin
-        ReadOneKey_unblock(K1_GPIO_Port,K1_Pin,K1_MASK);
-#endif
-#ifdef K2_Pin
-        ReadOneKey_unblock(K2_GPIO_Port,K2_Pin,K2_MASK);
-#endif
-#ifdef K3_Pin
-        ReadOneKey_unblock(K3_GPIO_Port,K3_Pin,K3_MASK);
-#endif
-#ifdef K4_Pin
-        ReadOneKey_unblock(K4_GPIO_Port,K4_Pin,K4_MASK);
-#endif
+        for(int i = 0; i < keyused ;i++){
+            ReadOneKey_unblock(KEYS[i]);
+        }
     }
 }
 /**
@@ -94,33 +102,18 @@ uint32_t KeyFlag_Receive(void){
     KeyFlag = 0x0000;
     return temp;
 }
-__weak void K1_Action();
-__weak void K2_Action();
-__weak void K3_Action();
-__weak void K4_Action();
+
+static void SomeKeyAction(void (*KeyCallBack)(void)){
+    KeyCallBack();
+}
 /**
  * 按键单击处理,使用回调函数
  * @param KeyFlag
  */
 void ActionKeyFlag(uint32_t KeyFlag){
-#ifdef K1_Pin
-    if(KeyFlag & K1_MASK){
-        K1_Action();
+    for(int i = 0; i < keyused ;i++){
+        if(KeyFlag & KEYS[i].KeyMask){
+            SomeKeyAction(KEYS[i].KeyAction);
+        }
     }
-#endif
-#ifdef K2_Pin
-    if(KeyFlag & K2_MASK){
-        K2_Action();
-    }
-#endif
-#ifdef K3_Pin
-    if(KeyFlag & K3_MASK){
-        K3_Action();
-    }
-#endif
-#ifdef K4_Pin
-    if(KeyFlag & K4_MASK){
-        K4_Action();
-    }
-#endif
 }

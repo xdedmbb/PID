@@ -18,12 +18,13 @@
 #define  KEY_ON    GPIO_PIN_RESET
 #define  KEY_OFF   GPIO_PIN_SET
 
-//typedef struct {
-//    GPIO_TypeDef *GPIOx;
-//    uint16_t GPIO_Pin;
-//    uint32_t KeyMask;
-//    void (*KeyAction)(void);
-//}KEY;
+typedef struct {
+    GPIO_TypeDef *GPIOx;
+    uint16_t GPIO_Pin;
+    uint32_t KeyMask;
+    void (*KeyAction)(void);
+}KEY;
+#define KEYNUMMER 8
 /*-------------------------------------------------------------*/
 /**
  * KeyValue值的含义
@@ -41,10 +42,16 @@
 #define  K6_MASK       ((uint32_t)0x0020)   /* key6 MASK */
 #define  K7_MASK       ((uint32_t)0x0040)   /* key7 MASK */
 #define  K8_MASK       ((uint32_t)0x0080)   /* key8 MASK */
+
+#define  KEY_MASK      ((uint32_t)0x00FF)   /* all key MASK */
+
+#define IS_KEYMASK(mask)           (((((uint32_t)mask) & GPIO_PIN_MASK ) != 0x00u) && ((((uint32_t)mask) & ~GPIO_PIN_MASK) == 0x00u))
 /**
  * @note 按键扫描与读取分离
  * @note 所有按键读取均是松手反馈
  */
+uint8_t Key_Register(GPIO_TypeDef *GPIOx,uint16_t GPIO_Pin,uint32_t KeyMask,void (*KeyAction)(void));
+void ReadOneKey_block(KEY key);
 void ReadKey_block(void);
 void ReadKey_unblock(uint32_t division);
 uint32_t KeyFlag_Receive(void);

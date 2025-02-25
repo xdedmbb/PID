@@ -36,6 +36,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -46,6 +47,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+extern uint32_t KeyFlag;
+extern KEY KEYS[KEYNUMMER];
 int pwm = 0;
 uint16_t value1 = 0;
 uint16_t value2 = 0;
@@ -68,7 +71,6 @@ void K1_Action() {
     LED1_TOGGLE();
     pwm = pwm + 100;
 }
-
 void K2_Action() {
     LED1_TOGGLE();
     pwm = pwm - 100;
@@ -82,6 +84,13 @@ void K3_Action() {
 void K4_Action() {
     LED1_TOGGLE();
 }
+void Key_init() {
+    Key_Register(K1_GPIO_Port,K1_Pin,K1_MASK,K1_Action);
+    Key_Register(K2_GPIO_Port,K2_Pin,K2_MASK,K2_Action);
+    Key_Register(K3_GPIO_Port,K3_Pin,K3_MASK,K3_Action);
+    Key_Register(K4_GPIO_Port,K4_Pin,K4_MASK,K4_Action);
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -132,69 +141,28 @@ int main(void)
     Motor_init();
     //Encoder init
     Encoder_init();
+    //KEY init
+    Key_init();
     //enable timer1 update interrupt
     __HAL_TIM_ENABLE_IT(&htim1, TIM_IT_UPDATE);
     //start timer1
     HAL_TIM_Base_Start_IT(&htim1);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     while (1) {
-//        -------------------------Serial  test------------------------------------
-        RP_Read_block();
-//        u8g2_ClearBuffer(&u8g2);
-//        for(int i = 0;i<4 ;i++){
-//            sprintf(oled_print_buf,"value : %d", RP_Get_value(i+1));
-//            u8g2_DrawStr(&u8g2,0,10 + 10*i,oled_print_buf);
-//        }
-//        u8g2_UpdateDisplay(&u8g2);
-        Uart_FormatSend_unblock(&huart1,"%4d,%4d,%4d,%4d\r\n",
-                                RP_Get_value(1),
-                                RP_Get_value(2),
-                                RP_Get_value(3),
-                                RP_Get_value(4));
-        delay_ms(10);
-//        -------------------------Encoder  test------------------------------------
-//        u8g2_ClearBuffer(&u8g2);
-//        sprintf(oled_print_buf, "encoder : %d", Encoder_Read());
-//        sprintf(oled_print_buf, "encoder speed : %d", Encoder_Read_and_clear());
-//        u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
-//        u8g2_UpdateDisplay(&u8g2);
-//        -------------------------Motor  test------------------------------------
-//        ReadKey_block();
-//        ReadKey_unblock(1);
-//        ActionKeyFlag(KeyFlag_Receive());
-//        delay_ms(10);
-//        Motor_set_PWM(pwm);
-//        u8g2_ClearBuffer(&u8g2);
-//        sprintf(oled_print_buf, "pwm : %d", pwm);
-//        u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
-//        u8g2_UpdateDisplay(&u8g2);
-//        -------------------------RP  test------------------------------------
-//        u8g2_ClearBuffer(&u8g2);
-//        RP_Read_block();
-//        for(int i = 0;i<4 ;i++){
-//            sprintf(oled_print_buf,"value : %d", RP_Get_value(i+1));
-//            u8g2_DrawStr(&u8g2,0,10 + 10*i,oled_print_buf);
-//        }
-//        u8g2_UpdateDisplay(&u8g2);
 //        -------------------------key test------------------------------------
-//        ReadKey_block();
-//        ReadKey_unblock(1);
-//        ActionKeyFlag(KeyFlag_Receive());
-//        delay_ms(10);
+//        ReadOneKey_block(KEYS[2]);
+//        if(KeyFlag & KEYS[2].KeyMask){
+//            KeyFlag = 0;
+//            LED1_TOGGLE();
+//        }
+        ActionKeyFlag(KeyFlag_Receive());
+        delay_ms(50);
 //        delay_ms(500);
-//        -------------------------oled test------------------------------------
-//        static int count = 0;
-//        count++;
-//        HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
-//        u8g2_ClearBuffer(&u8g2);
-//        sprintf(oled_print_buf,"hello,%d.",count);
-//        u8g2_DrawStr(&u8g2,0,10,oled_print_buf);
-//        u8g2_UpdateDisplay(&u8g2);
-//        HAL_DWT_Delay_ms(500);
-//        ----------------------------------------------------------------------
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
