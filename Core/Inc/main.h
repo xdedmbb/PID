@@ -90,6 +90,8 @@ void Error_Handler(void);
 #include "tim.h"
 #include "motor.h"
 #include "encoder.h"
+#include "usart.h"
+#include "serial.h"
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

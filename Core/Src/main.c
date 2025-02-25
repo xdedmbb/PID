@@ -21,6 +21,7 @@
 #include "adc.h"
 #include "i2c.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -115,6 +116,7 @@ int main(void)
   MX_TIM1_Init();
   MX_ADC2_Init();
   MX_TIM2_Init();
+  MX_USART1_UART_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
     //DWT init
@@ -139,12 +141,26 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     while (1) {
+//        -------------------------Serial  test------------------------------------
+        RP_Read_block();
+//        u8g2_ClearBuffer(&u8g2);
+//        for(int i = 0;i<4 ;i++){
+//            sprintf(oled_print_buf,"value : %d", RP_Get_value(i+1));
+//            u8g2_DrawStr(&u8g2,0,10 + 10*i,oled_print_buf);
+//        }
+//        u8g2_UpdateDisplay(&u8g2);
+        Uart_FormatSend_unblock(&huart1,"%4d,%4d,%4d,%4d\r\n",
+                                RP_Get_value(1),
+                                RP_Get_value(2),
+                                RP_Get_value(3),
+                                RP_Get_value(4));
+        delay_ms(10);
 //        -------------------------Encoder  test------------------------------------
-        u8g2_ClearBuffer(&u8g2);
+//        u8g2_ClearBuffer(&u8g2);
 //        sprintf(oled_print_buf, "encoder : %d", Encoder_Read());
-        sprintf(oled_print_buf, "encoder speed : %d", Encoder_Read_and_clear());
-        u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
-        u8g2_UpdateDisplay(&u8g2);
+//        sprintf(oled_print_buf, "encoder speed : %d", Encoder_Read_and_clear());
+//        u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
+//        u8g2_UpdateDisplay(&u8g2);
 //        -------------------------Motor  test------------------------------------
 //        ReadKey_block();
 //        ReadKey_unblock(1);
