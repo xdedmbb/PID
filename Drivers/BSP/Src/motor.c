@@ -30,8 +30,11 @@ void Motor_set_PWM(int pwm){
         HAL_GPIO_WritePin(AIN1_GPIO_Port,AIN1_Pin,GPIO_PIN_SET);
         HAL_GPIO_WritePin(AIN2_GPIO_Port,AIN2_Pin,GPIO_PIN_RESET);
     }
+    //输出限幅
     if(abs(pwm) >= 1000)
         __HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,1000);
+    else if(abs(pwm) <= 50)
+        __HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,0);
     else
         __HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,abs(pwm));
 }

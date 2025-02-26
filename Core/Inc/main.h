@@ -92,6 +92,7 @@ void Error_Handler(void);
 #include "encoder.h"
 #include "usart.h"
 #include "serial.h"
+#include "pid.h"
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

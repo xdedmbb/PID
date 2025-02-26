@@ -1,0 +1,92 @@
+/*
+ * pid.c
+ *
+ *  Created on: Jul 14, 2024
+ *      Author: 废话文学创始人
+ *     version: v1.0
+ * @note 位置式pid
+ */
+#include <pid.h>
+#include "math.h"
+
+PID pid = {0};
+
+/**
+ * 对外提供的PidControl函数的设置
+ * @param pidControl
+ */
+static void Pid_Control_Set(Pid_Control pidControl){
+    pid.pidControl = pidControl;
+}
+/**
+ * PID初始化函数
+ * @param kp
+ * @param ki
+ * @param kd
+ * @param pidControl
+ */
+void PID_Init(float kp,float ki,float kd,Pid_Control pidControl){
+    pid.parameter.kp = kp;
+    pid.parameter.ki = ki;
+    pid.parameter.kd = kd;
+    if(pidControl != NULL)
+        pid.pidControl   = pidControl;
+}
+/**
+ * PID参数修改
+ * @param kp
+ * @param ki
+ * @param kd
+ */
+void PID_Parameter_Set(float kp,float ki,float kd){
+    pid.parameter.kp = kp;
+    pid.parameter.ki = ki;
+    pid.parameter.kd = kd;
+}
+/**
+ * 获取PID参数
+ * @return PID参数结构体
+ */
+Parameter PID_Parameter_Get(void){
+    return pid.parameter;
+}
+/**
+ * 对外提供的Target接口
+ * @param target
+ */
+void PID_Target_Set(float target){
+    pid.target = target;
+}
+float PID_Target_Get(void){
+    return pid.target;
+}
+/**
+ * 对外提供的Target接口
+ * @return output
+ */
+float PID_Output_Get(void){
+    return pid.output;
+}
+/**
+ * PID调控
+ * @param actual
+ * @note  需要间隔ms级执行PID调控
+ */
+void PID_Regulation(float actual){
+    //获取当前实际值
+    pid.actual = actual;
+    //误差计算
+    pid.error.previous = pid.error.current;
+    pid.error.current  = pid.target - pid.actual;
+    //误差积分
+    if(fabs((double)(pid.parameter.ki)) > 0.0001)
+        pid.error.integral += pid.error.current;
+    //pid计算
+    pid.output =
+            pid.parameter.kd * pid.error.current +
+            pid.parameter.ki * pid.error.integral +
+            pid.parameter.kd * (pid.error.current - pid.error.previous);
+    //进行实际的PID控制
+    pid.pidControl(pid.output);
+}
+

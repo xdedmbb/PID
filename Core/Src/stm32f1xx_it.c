@@ -237,6 +237,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
         if(count >= 50){
             count = 0;
             speed = Encoder_Read_and_clear();
+            //pid调控
+            PID_Regulation(speed);
         }
         //按键扫描
         Key_Read_unblock(50);
