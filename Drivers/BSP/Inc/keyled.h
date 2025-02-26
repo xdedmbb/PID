@@ -42,18 +42,19 @@ typedef struct {
 #define  K6_MASK       ((uint32_t)0x0020)   /* key6 MASK */
 #define  K7_MASK       ((uint32_t)0x0040)   /* key7 MASK */
 #define  K8_MASK       ((uint32_t)0x0080)   /* key8 MASK */
-
+//自行扩展
 #define  KEY_MASK      ((uint32_t)0x00FF)   /* all key MASK */
 
 #define IS_KEYMASK(mask)           (((((uint32_t)mask) & GPIO_PIN_MASK ) != 0x00u) && ((((uint32_t)mask) & ~GPIO_PIN_MASK) == 0x00u))
 /**
+ * @note 使用前需要对按键进行注册
  * @note 按键扫描与读取分离
  * @note 所有按键读取均是松手反馈
+ * @note 只能实现对所有按键的轮询操作
  */
 uint8_t Key_Register(GPIO_TypeDef *GPIOx,uint16_t GPIO_Pin,uint32_t KeyMask,void (*KeyAction)(void));
-void ReadOneKey_block(KEY key);
-void ReadKey_block(void);
-void ReadKey_unblock(uint32_t division);
-uint32_t KeyFlag_Receive(void);
-void ActionKeyFlag(uint32_t KeyFlag);
+void Key_Read_block(void);
+void Key_Read_unblock(uint32_t division);
+uint32_t Key_Flag_Receive(void);
+void Key_Flag_Action(uint32_t KeyFlag);
 #endif /*__ KEYLED_H__ */

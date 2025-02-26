@@ -232,12 +232,14 @@ void USART1_IRQHandler(void)
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
     static uint8_t count = 0;
     if(htim == &htim1){
+        //编码器读取
         count ++;
         if(count >= 50){
             count = 0;
             speed = Encoder_Read_and_clear();
         }
-        ReadKey_unblock(50);
+        //按键扫描
+        Key_Read_unblock(50);
     }
 }
 /* USER CODE END 1 */

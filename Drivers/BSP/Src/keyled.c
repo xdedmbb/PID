@@ -58,7 +58,7 @@ void ReadOneKey_block(KEY key){
  * 阻塞读取所有按键值
  * @note 标志存入KeyFlag
  */
-void ReadKey_block(void){
+void Key_Read_block(void){
     for(int i = 0; i < keyused ;i++){
         ReadOneKey_block(KEYS[i]);
     }
@@ -81,7 +81,7 @@ static void ReadOneKey_unblock(KEY key){
  * @note  无滤波算法，当实际扫描间隔大于与20ms即可去抖
  * @note  建议扫描时间在20ms~100ms内
  */
-void ReadKey_unblock(uint32_t division){
+void Key_Read_unblock(uint32_t division){
     static uint32_t count = 0;
     count ++;
     if(count >= division){
@@ -96,7 +96,7 @@ void ReadKey_unblock(uint32_t division){
  * 读取按键值并清零
  * @return KeyFlag
  */
-uint32_t KeyFlag_Receive(void){
+uint32_t Key_Flag_Receive(void){
     uint32_t temp;
     temp = KeyFlag;
     KeyFlag = 0x0000;
@@ -113,7 +113,7 @@ static void SomeKeyAction(void (*KeyCallBack)(void)){
  * 按键单击处理,使用回调函数
  * @param KeyFlag
  */
-void ActionKeyFlag(uint32_t KeyFlag){
+void Key_Flag_Action(uint32_t KeyFlag){
     for(int i = 0; i < keyused ;i++){
         if(KeyFlag & KEYS[i].KeyMask){
             SomeKeyAction(KEYS[i].KeyAction);
