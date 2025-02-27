@@ -109,11 +109,11 @@ void oled_show() {
     u8g2_DrawStr(&u8g2, 0, 30, oled_print_buf);
     sprintf(oled_print_buf, "Output: %d", (int)PID_Output_Get());
     u8g2_DrawStr(&u8g2, 0, 40, oled_print_buf);
-    sprintf(oled_print_buf, "kp: %d", (int)PID_Parameter_Get().kp);
+    sprintf(oled_print_buf, "kp: %.3f", PID_Parameter_Get().kp);
     u8g2_DrawStr(&u8g2, 80, 20, oled_print_buf);
-    sprintf(oled_print_buf, "ki: %d", (int)PID_Parameter_Get().ki);
+    sprintf(oled_print_buf, "ki: %.3f", PID_Parameter_Get().ki);
     u8g2_DrawStr(&u8g2, 80, 30, oled_print_buf);
-    sprintf(oled_print_buf, "kd: %d", (int)PID_Parameter_Get().kd);
+    sprintf(oled_print_buf, "kd: %.3f", PID_Parameter_Get().kd);
     u8g2_DrawStr(&u8g2, 80, 40, oled_print_buf);
     u8g2_UpdateDisplay(&u8g2);
 }
@@ -183,7 +183,7 @@ int main(void) {
     while (1) {
         //旋钮控制 调节pid参数
         RP_Read_block();
-        PID_Parameter_Set((float)(RP_Get_value(1)/4095.0*10), (float)(RP_Get_value(2)/4095.0*10), (float)(RP_Get_value(3)/4095.0*10));
+        PID_Parameter_Set((float)(RP_Get_value(1)/4095.0*5), (float)(RP_Get_value(2)/4095.0*5), (float)(RP_Get_value(3)/4095.0*5));
         PID_Target_Set((float)(RP_Get_value(4)/4095.0*400 - 200));
         //target闭环pid控制 按键控制目标值
 //        Key_Flag_Action(Key_Flag_Receive());

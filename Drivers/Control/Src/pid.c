@@ -11,13 +11,13 @@
 
 PID pid = {0};
 
-/**
- * 对外提供的PidControl函数的设置
- * @param pidControl
- */
-static void Pid_Control_Set(Pid_Control pidControl){
-    pid.pidControl = pidControl;
-}
+///**
+// * 对外提供的PidControl函数的设置
+// * @param pidControl
+// */
+//static void Pid_Control_Set(Pid_Control pidControl){
+//    pid.pidControl = pidControl;
+//}
 /**
  * PID初始化函数
  * @param kp
@@ -79,11 +79,11 @@ void PID_Regulation(float actual){
     pid.error.previous = pid.error.current;
     pid.error.current  = pid.target - pid.actual;
     //误差积分
-    if(fabs((double)(pid.parameter.ki)) > 0.0001)
+    if(fabs((double)(pid.parameter.ki)) > 0.01)
         pid.error.integral += pid.error.current;
     //pid计算
     pid.output =
-            pid.parameter.kd * pid.error.current +
+            pid.parameter.kp * pid.error.current +
             pid.parameter.ki * pid.error.integral +
             pid.parameter.kd * (pid.error.current - pid.error.previous);
     //进行实际的PID控制
