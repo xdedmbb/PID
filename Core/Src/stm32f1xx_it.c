@@ -41,7 +41,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
-int16_t speed = 0;
+int16_t actual = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -232,13 +232,13 @@ void USART1_IRQHandler(void)
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
     static uint8_t count = 0;
     if(htim == &htim1){
-        //编码器读取
+        //encoder read
         count ++;
         if(count >= 50){
             count = 0;
-            speed = Encoder_Read_and_clear();
-            //pid调控
-            PID_Regulation(speed);
+            actual = Encoder_Read_and_clear();
+            //pid regulation
+            PID_Regulation(actual);
         }
         //按键扫描
         Key_Read_unblock(50);

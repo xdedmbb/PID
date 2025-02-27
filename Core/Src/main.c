@@ -47,7 +47,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-extern int16_t speed;
+extern int16_t actual;
 int target = 0;
 uint16_t value1 = 0;
 uint16_t value2 = 0;
@@ -66,14 +66,15 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void pidcontrol(float output){
+void pidcontrol(float output) {
 //    if((int)PID_Target_Get() == 0){
 //        Motor_set_PWM(0);
 //    }else{
 //        Motor_set_PWM((int)output);
 //    }
-    Motor_set_PWM((int)output);
+    Motor_set_PWM((int) output);
 }
+
 void K1_Action() {
     LED1_TOGGLE();
     target = target + 50;
@@ -99,15 +100,16 @@ void Key_init() {
     Key_Register(K3_GPIO_Port, K3_Pin, K3_MASK, K3_Action);
     Key_Register(K4_GPIO_Port, K4_Pin, K4_MASK, K4_Action);
 }
+
 void oled_show() {
     u8g2_ClearBuffer(&u8g2);
     sprintf(oled_print_buf, "speed control");
     u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
-    sprintf(oled_print_buf, "Target: %d", (int)PID_Target_Get());
+    sprintf(oled_print_buf, "Target: %d", (int) PID_Target_Get());
     u8g2_DrawStr(&u8g2, 0, 20, oled_print_buf);
-    sprintf(oled_print_buf, "Actual: %d", speed);
+    sprintf(oled_print_buf, "Actual: %d", actual);
     u8g2_DrawStr(&u8g2, 0, 30, oled_print_buf);
-    sprintf(oled_print_buf, "Output: %d", (int)PID_Output_Get());
+    sprintf(oled_print_buf, "Output: %d", (int) PID_Output_Get());
     u8g2_DrawStr(&u8g2, 0, 40, oled_print_buf);
     sprintf(oled_print_buf, "kp: %.3f", PID_Parameter_Get().kp);
     u8g2_DrawStr(&u8g2, 80, 20, oled_print_buf);
@@ -118,8 +120,6 @@ void oled_show() {
     u8g2_UpdateDisplay(&u8g2);
 }
 /* USER CODE END 0 */
-
-
 
 /**
   * @brief  The application entry point.
@@ -171,7 +171,7 @@ int main(void) {
     //KEY init
     Key_init();
     //PID init
-    PID_Init(5,2,0,pidcontrol);
+    PID_Init(0.5, 0.2, 0, pidcontrol);
     //enable timer1 update interrupt
     __HAL_TIM_ENABLE_IT(&htim1, TIM_IT_UPDATE);
     //start timer1
@@ -183,13 +183,16 @@ int main(void) {
     while (1) {
         //旋钮控制 调节pid参数
         RP_Read_block();
-        PID_Parameter_Set((float)(RP_Get_value(1)/4095.0*5), (float)(RP_Get_value(2)/4095.0*5), (float)(RP_Get_value(3)/4095.0*5));
-        PID_Target_Set((float)(RP_Get_value(4)/4095.0*400 - 200));
-        //target闭环pid控制 按键控制目标值
+        PID_Parameter_Set((float) (RP_Get_value(1) / 4095.0 * 2), (float) (RP_Get_value(2) / 4095.0 * 2),
+                          (float) (RP_Get_value(3) / 4095.0 * 2));
+        PID_Target_Set((float) (RP_Get_value(4) / 4095.0 * 400 - 200));
+        //target闭环pid控制 按键控制目标�?
 //        Key_Flag_Action(Key_Flag_Receive());
 //        PID_Target_Set((float )target);
         //oled show
         oled_show();
+        //serial view
+        Uart_FormatSend_unblock(&huart1, "%d,%d,%d\n", (int) PID_Target_Get(), actual, (int) PID_Output_Get());
         /* USER CODE END WHILE */
 
         /* USER CODE BEGIN 3 */

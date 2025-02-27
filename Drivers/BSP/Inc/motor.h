@@ -11,6 +11,8 @@
 
 #include "main.h"
 
+#define PWM_CAN_NOT_MOVE 5
+
 void Motor_init(void);
 void Motor_set_PWM(int pwm);
 
