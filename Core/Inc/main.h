@@ -93,6 +93,7 @@ void Error_Handler(void);
 #include "usart.h"
 #include "serial.h"
 #include "pid.h"
+#include "kalman_filter.h"
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

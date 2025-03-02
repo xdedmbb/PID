@@ -47,6 +47,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+Kalman filter_rp1;
 extern int16_t actual;
 int target = 0;
 uint16_t value1 = 0;
@@ -105,9 +106,11 @@ void oled_show() {
     u8g2_ClearBuffer(&u8g2);
     sprintf(oled_print_buf, "speed control");
     u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
-    sprintf(oled_print_buf, "Target: %d", (int) PID_Target_Get());
+//    sprintf(oled_print_buf, "Target: %d", (int) PID_Target_Get());
+    sprintf(oled_print_buf, "RP1: %d", RP_Get_value(1));
     u8g2_DrawStr(&u8g2, 0, 20, oled_print_buf);
-    sprintf(oled_print_buf, "Actual: %d", actual);
+//    sprintf(oled_print_buf, "Actual: %d", actual);
+    sprintf(oled_print_buf, "Filter: %d", (int)filter_rp1.value.estimate.current);
     u8g2_DrawStr(&u8g2, 0, 30, oled_print_buf);
     sprintf(oled_print_buf, "Output: %d", (int) PID_Output_Get());
     u8g2_DrawStr(&u8g2, 0, 40, oled_print_buf);
@@ -164,6 +167,7 @@ int main(void)
     u8g2_ClearBuffer(&u8g2);
     u8g2_UpdateDisplay(&u8g2);
     //RP init
+    Kalman_Error_Set(&filter_rp1,4095,100);
     RP_init();
     //Motor init
     Motor_init();
@@ -182,11 +186,14 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     while (1) {
-        //旋钮控制 调节pid参数
+        //使用卡尔曼滤波ADC的采样值 验证卡尔曼滤波算法
+
+//        //旋钮控制 调节pid参数
         RP_Read_block();
-        PID_Parameter_Set((float) (RP_Get_value(1) / 4095.0 * 2), (float) (RP_Get_value(2) / 4095.0 * 2),
-                          (float) (RP_Get_value(3) / 4095.0 * 2));
-        PID_Target_Set((float) (RP_Get_value(4) / 4095.0 * 400 - 200));
+        Kalman_calculate(&filter_rp1,(float )RP_Get_value(1));
+//        PID_Parameter_Set((float) (RP_Get_value(1) / 4095.0 * 2), (float) (RP_Get_value(2) / 4095.0 * 2),
+//                          (float) (RP_Get_value(3) / 4095.0 * 2));
+//        PID_Target_Set((float) (RP_Get_value(4) / 4095.0 * 400 - 200));
         //target闭环pid控制 按键控制目标
 //        Key_Flag_Action(Key_Flag_Receive());
 //        PID_Target_Set((float )target);
