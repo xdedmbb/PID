@@ -47,7 +47,7 @@ void PID_Parameter_Set(float kp,float ki,float kd){
  * 获取PID参数
  * @return PID参数结构体
  */
-Parameter PID_Parameter_Get(void){
+PID_Parameter PID_Parameter_Get(void){
     return pid.parameter;
 }
 /**

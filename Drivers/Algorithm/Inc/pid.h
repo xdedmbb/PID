@@ -15,25 +15,25 @@ typedef struct {
     float previous;
     float current;
     float integral;
-}Error;
+}PID_Error;
 typedef struct {
     float kp;
     float ki;
     float kd;
-}Parameter;
+}PID_Parameter;
 typedef void (*Pid_Control)(float);
 typedef struct {
     float target;
     float actual;
     float output;
-    Parameter parameter;
-    Error error;
+    PID_Parameter parameter;
+    PID_Error error;
     Pid_Control pidControl;
 }PID;
 
 void PID_Init(float kp,float ki,float kd,Pid_Control pidControl);
 void PID_Parameter_Set(float kp,float ki,float kd);
-Parameter PID_Parameter_Get(void);
+PID_Parameter PID_Parameter_Get(void);
 void PID_Target_Set(float target);
 float PID_Target_Get(void);
 void PID_Regulation(float actual);

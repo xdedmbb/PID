@@ -8,6 +8,7 @@
 
 #include "RP.h"
 
+//滤波缓存区
 //存放RP值的变量
 uint16_t RP_value[RP_NUMBER];
 /**
