@@ -65,7 +65,7 @@ static void Kalman_Clear(Kalman *kalman){
  */
 void Kalman_calculate(Kalman *kalman,float value_measure){
     Kalman_Value_Measure_Set(kalman,value_measure);
-    if(abs((int)(kalman->value.estimate.current - kalman->value.measure)) >= (int)kalman->error.measure*2){
+    if(abs((int)(kalman->value.estimate.current - kalman->value.measure)) >= (int)kalman->error.measure){
         Kalman_Clear(kalman);
     }
     Kalman_Gain_Update(kalman);

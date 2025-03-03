@@ -92,8 +92,13 @@ void Error_Handler(void);
 #include "encoder.h"
 #include "usart.h"
 #include "serial.h"
+//Algorithm
 #include "pid.h"
 #include "kalman_filter.h"
+//APP
+#include "show.h"
+#include "key_control.h"
+#include "pid_control.h"
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

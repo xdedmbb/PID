@@ -4,9 +4,10 @@
  *  Created on: Jul 14, 2024
  *      Author: 废话文学创始人
  *     version: v1.0
- * @note 位置式pid
+ * @note 位置式pid/增量式pid
  */
 #include <pid.h>
+#include <stdlib.h>
 #include "math.h"
 
 PID pid = {0};
@@ -76,16 +77,29 @@ void PID_Regulation(float actual){
     //获取当前实际值
     pid.actual = actual;
     //误差计算
-    pid.error.previous = pid.error.current;
-    pid.error.current  = pid.target - pid.actual;
+#ifdef PID_INCREMENT_ENABLE
+    pid.error.previous2 = pid.error.previous;
+#endif
+    pid.error.previous  = pid.error.current;
+    pid.error.current   = pid.target - pid.actual;
+#ifdef PID_INCREMENT_ENABLE
+    if((fabs((double)(pid.parameter.ki)) > 0.01)&&(abs((int)(pid.error.current)) <= 3))
+        pid.error.current = 0;
+    pid.output_variation =
+            pid.parameter.kp * (pid.error.current - pid.error.previous) +
+            pid.parameter.ki * pid.error.current +
+            pid.parameter.kd * (pid.error.current - 2 * pid.error.previous + pid.error.previous2);
+    pid.output = pid.output + pid.output_variation;
+#else
     //误差积分
-    if(fabs((double)(pid.parameter.ki)) > 0.01)
+    if((fabs((double)(pid.parameter.ki)) > 0.01)&&(abs((int)(pid.error.current)) >= 3))
         pid.error.integral += pid.error.current;
     //pid计算
     pid.output =
             pid.parameter.kp * pid.error.current +
             pid.parameter.ki * pid.error.integral +
             pid.parameter.kd * (pid.error.current - pid.error.previous);
+#endif
     //进行实际的PID控制
     pid.pidControl(pid.output);
 }

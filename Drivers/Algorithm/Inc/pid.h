@@ -11,7 +11,10 @@
 
 #include "main.h"
 
+//#define PID_INCREMENT_ENABLE
+
 typedef struct {
+    float previous2;
     float previous;
     float current;
     float integral;
@@ -26,6 +29,7 @@ typedef struct {
     float target;
     float actual;
     float output;
+    float output_variation;
     PID_Parameter parameter;
     PID_Error error;
     Pid_Control pidControl;

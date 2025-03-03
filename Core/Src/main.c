@@ -47,16 +47,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-Kalman filter_rp1;
+
 extern int16_t actual;
-int target = 0;
-uint16_t value1 = 0;
-uint16_t value2 = 0;
-uint16_t value3 = 0;
-uint16_t value4 = 0;
-//oled相关
-char oled_print_buf[30];
-u8g2_t u8g2;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -67,61 +59,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void pidcontrol(float output) {
-//    if((int)PID_Target_Get() == 0){
-//        Motor_set_PWM(0);
-//    }else{
-//        Motor_set_PWM((int)output);
-//    }
-    Motor_set_PWM((int) output);
-}
 
-void K1_Action() {
-    LED1_TOGGLE();
-    target = target + 50;
-}
-
-void K2_Action() {
-    LED1_TOGGLE();
-    target = target - 50;
-}
-
-void K3_Action() {
-    LED1_TOGGLE();
-    target = 0;
-}
-
-void K4_Action() {
-    LED1_TOGGLE();
-}
-
-void Key_init() {
-    Key_Register(K1_GPIO_Port, K1_Pin, K1_MASK, K1_Action);
-    Key_Register(K2_GPIO_Port, K2_Pin, K2_MASK, K2_Action);
-    Key_Register(K3_GPIO_Port, K3_Pin, K3_MASK, K3_Action);
-    Key_Register(K4_GPIO_Port, K4_Pin, K4_MASK, K4_Action);
-}
-
-void oled_show() {
-    u8g2_ClearBuffer(&u8g2);
-    sprintf(oled_print_buf, "speed control");
-    u8g2_DrawStr(&u8g2, 0, 10, oled_print_buf);
-//    sprintf(oled_print_buf, "Target: %d", (int) PID_Target_Get());
-    sprintf(oled_print_buf, "RP1: %d", RP_Get_value(1));
-    u8g2_DrawStr(&u8g2, 0, 20, oled_print_buf);
-//    sprintf(oled_print_buf, "Actual: %d", actual);
-    sprintf(oled_print_buf, "Filter: %d", (int)filter_rp1.value.estimate.current);
-    u8g2_DrawStr(&u8g2, 0, 30, oled_print_buf);
-    sprintf(oled_print_buf, "Output: %d", (int) PID_Output_Get());
-    u8g2_DrawStr(&u8g2, 0, 40, oled_print_buf);
-    sprintf(oled_print_buf, "kp: %.3f", PID_Parameter_Get().kp);
-    u8g2_DrawStr(&u8g2, 80, 20, oled_print_buf);
-    sprintf(oled_print_buf, "ki: %.3f", PID_Parameter_Get().ki);
-    u8g2_DrawStr(&u8g2, 80, 30, oled_print_buf);
-    sprintf(oled_print_buf, "kd: %.3f", PID_Parameter_Get().kd);
-    u8g2_DrawStr(&u8g2, 80, 40, oled_print_buf);
-    u8g2_UpdateDisplay(&u8g2);
-}
 /* USER CODE END 0 */
 
 /**
@@ -162,21 +100,11 @@ int main(void)
     //DWT init
     HAL_DWT_init();
     //OLED init
-    u8g2Init(&u8g2);
-    u8g2_SetFont(&u8g2, u8g2_font_wqy12_t_chinese1);//设置字体
-    u8g2_ClearBuffer(&u8g2);
-    u8g2_UpdateDisplay(&u8g2);
-    //RP init
-    Kalman_Error_Set(&filter_rp1,4095,100);
-    RP_init();
-    //Motor init
-    Motor_init();
-    //Encoder init
-    Encoder_init();
+    show_init();
     //KEY init
-    Key_init();
-    //PID init
-    PID_Init(0.5, 0.2, 0, pidcontrol);
+    Key_Init();
+    //PID Control init
+    pid_contorl_init();
     //enable timer1 update interrupt
     __HAL_TIM_ENABLE_IT(&htim1, TIM_IT_UPDATE);
     //start timer1
@@ -186,19 +114,13 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     while (1) {
-        //使用卡尔曼滤波ADC的采样值 验证卡尔曼滤波算法
-
-//        //旋钮控制 调节pid参数
-        RP_Read_block();
-        Kalman_calculate(&filter_rp1,(float )RP_Get_value(1));
-//        PID_Parameter_Set((float) (RP_Get_value(1) / 4095.0 * 2), (float) (RP_Get_value(2) / 4095.0 * 2),
-//                          (float) (RP_Get_value(3) / 4095.0 * 2));
-//        PID_Target_Set((float) (RP_Get_value(4) / 4095.0 * 400 - 200));
-        //target闭环pid控制 按键控制目标
-//        Key_Flag_Action(Key_Flag_Receive());
-//        PID_Target_Set((float )target);
+        //旋钮控制 调节pid参数
+        RP_Read_And_filter_RUN();
+        pid_control();
+        //KEY control
+        Key_Action();
         //oled show
-        oled_show();
+        show();
         //serial view
         Uart_FormatSend_unblock(&huart1, "%d,%d,%d\n", (int) PID_Target_Get(), actual, (int) PID_Output_Get());
     /* USER CODE END WHILE */
