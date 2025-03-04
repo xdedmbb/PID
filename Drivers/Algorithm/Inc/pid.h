@@ -12,6 +12,10 @@
 #include "main.h"
 
 //#define PID_INCREMENT_ENABLE
+//根据你的测量波动范围来定
+//这边我为电压测量加了滤波 | 值的波动范围比较小
+#define KI_Fault_Tolerance_Range        0.003
+#define Error_Fault_Tolerance_Range     3
 
 typedef struct {
     float previous2;

@@ -43,8 +43,8 @@ void RP_Read_And_filter_RUN(void){
     Kalman_calculate(&filter_rp4,(float )RP_Get_value(4));
 }
 void pid_control(void){
-    PID_Parameter_Set((float )(filter_rp1.value.estimate.current / 4095.0 * 2),
-                      (float )(filter_rp2.value.estimate.current / 4095.0 * 2),
-                      (float )(filter_rp3.value.estimate.current / 4095.0 * 2));
-    PID_Target_Set((float )(filter_rp4.value.estimate.current / 4095.0 * 400 -200));
+    PID_Parameter_Set((float )(filter_rp1.value.estimate.current / 4095.0 * 0.5),
+                      (float )(filter_rp2.value.estimate.current / 4095.0 * 0.5),
+                      (float )(filter_rp3.value.estimate.current / 4095.0 * 0.5));
+    PID_Target_Set((float )(filter_rp4.value.estimate.current / 4095.0 * 816 -408));
 }

@@ -236,9 +236,12 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
         count ++;
         if(count >= 50){
             count = 0;
-            actual = Encoder_Read_and_clear();
+            actual += Encoder_Read_and_clear();
             //pid regulation
             PID_Regulation(actual);
+            //旋钮控制 调节pid参数
+            RP_Read_And_filter_RUN();
+            pid_control();
         }
         //按键扫描
         Key_Read_unblock(50);

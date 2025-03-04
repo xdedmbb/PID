@@ -83,7 +83,7 @@ void PID_Regulation(float actual){
     pid.error.previous  = pid.error.current;
     pid.error.current   = pid.target - pid.actual;
 #ifdef PID_INCREMENT_ENABLE
-    if((fabs((double)(pid.parameter.ki)) > 0.01)&&(abs((int)(pid.error.current)) <= 3))
+    if((fabs((double)(pid.parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid.error.current)) <= Error_Fault_Tolerance_Range))
         pid.error.current = 0;
     pid.output_variation =
             pid.parameter.kp * (pid.error.current - pid.error.previous) +
@@ -92,7 +92,7 @@ void PID_Regulation(float actual){
     pid.output = pid.output + pid.output_variation;
 #else
     //误差积分
-    if((fabs((double)(pid.parameter.ki)) > 0.01)&&(abs((int)(pid.error.current)) >= 3))
+    if((fabs((double)(pid.parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid.error.current)) >= Error_Fault_Tolerance_Range))
         pid.error.integral += pid.error.current;
     //pid计算
     pid.output =

@@ -114,9 +114,6 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     while (1) {
-        //旋钮控制 调节pid参数
-        RP_Read_And_filter_RUN();
-        pid_control();
         //KEY control
         Key_Action();
         //oled show
