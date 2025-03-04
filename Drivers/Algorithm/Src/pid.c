@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include "math.h"
 
+float C = 0;
 PID pid = {0};
 
 ///**
@@ -92,14 +93,22 @@ void PID_Regulation(float actual){
     pid.output = pid.output + pid.output_variation;
 #else
     //误差积分
-    if((fabs((double)(pid.parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid.error.current)) >= Error_Fault_Tolerance_Range))
-        pid.error.integral += pid.error.current;
+    if((fabs((double)(pid.parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid.error.current)) >= Error_Fault_Tolerance_Range)){
+        //变速积分
+        C = FUNCTION(pid.error.current);
+        pid.error.integral += C * pid.error.current;
+    }
     //pid计算
     pid.output =
             pid.parameter.kp * pid.error.current +
             pid.parameter.ki * pid.error.integral +
             pid.parameter.kd * (pid.error.current - pid.error.previous);
 #endif
+    //输出限幅
+    if(pid.output >= Output_Upper_Limit)
+        pid.output = Output_Upper_Limit;
+    else if(pid.output <= -Output_Upper_Limit)
+        pid.output = -Output_Upper_Limit;
     //进行实际的PID控制
     pid.pidControl(pid.output);
 }

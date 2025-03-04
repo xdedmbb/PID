@@ -8,6 +8,10 @@
 
 #include <pid_control.h>
 
+
+#define Error_Estimate 500
+#define Error_Measure  30
+
 Kalman filter_rp1;
 Kalman filter_rp2;
 Kalman filter_rp3;
@@ -29,10 +33,10 @@ void pid_contorl_init(void){
     //Encoder init
     Encoder_init();
     //RP init
-    Kalman_Error_Set(&filter_rp1,500,20);
-    Kalman_Error_Set(&filter_rp2,500,20);
-    Kalman_Error_Set(&filter_rp3,500,20);
-    Kalman_Error_Set(&filter_rp4,500,20);
+    Kalman_Error_Set(&filter_rp1,Error_Estimate,Error_Measure);
+    Kalman_Error_Set(&filter_rp2,Error_Estimate,Error_Measure);
+    Kalman_Error_Set(&filter_rp3,Error_Estimate,Error_Measure);
+    Kalman_Error_Set(&filter_rp4,Error_Estimate,Error_Measure);
     RP_init();
 }
 void RP_Read_And_filter_RUN(void){

@@ -6,8 +6,8 @@
  *     version: v1.0
  */
 
-#ifndef __pid_H_
-#define __pid_H_
+#ifndef __PID_H_
+#define __PID_H_
 
 #include "main.h"
 
@@ -16,6 +16,9 @@
 //这边我为电压测量加了滤波 | 值的波动范围比较小
 #define KI_Fault_Tolerance_Range        0.003
 #define Error_Fault_Tolerance_Range     3
+#define FUNCTION(x)                     1.0/(0.2 * fabs(x) + 1)
+//#define FUNCTION(x)                   1
+#define Output_Upper_Limit              100
 
 typedef struct {
     float previous2;
