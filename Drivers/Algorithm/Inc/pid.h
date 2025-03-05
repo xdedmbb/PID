@@ -35,6 +35,7 @@ typedef void (*Pid_Control)(float);
 typedef struct {
     float target;
     float actual;
+    float actual_previous;
     float output;
     float output_variation;
     PID_Parameter parameter;

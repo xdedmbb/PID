@@ -11,6 +11,10 @@
 #include "math.h"
 
 float C = 0;
+float a = 0.6;
+float D_output = 0;
+float D_output_2 = 0;
+float D_output_3 = 0;
 PID pid = {0};
 
 ///**
@@ -32,7 +36,7 @@ void PID_Init(float kp,float ki,float kd,Pid_Control pidControl){
     pid.parameter.ki = ki;
     pid.parameter.kd = kd;
     if(pidControl != NULL)
-        pid.pidControl   = pidControl;
+        pid.pidControl  = pidControl;
 }
 /**
  * PID参数修改
@@ -76,6 +80,7 @@ float PID_Output_Get(void){
  */
 void PID_Regulation(float actual){
     //获取当前实际值
+    pid.actual_previous = pid.actual;
     pid.actual = actual;
     //误差计算
 #ifdef PID_INCREMENT_ENABLE
@@ -93,16 +98,20 @@ void PID_Regulation(float actual){
     pid.output = pid.output + pid.output_variation;
 #else
     //误差积分
-    if((fabs((double)(pid.parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid.error.current)) >= Error_Fault_Tolerance_Range)){
+    if((fabs((double)(pid.parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid.error.current)) >= Error_Fault_Tolerance_Range)) {
         //变速积分
         C = FUNCTION(pid.error.current);
         pid.error.integral += C * pid.error.current;
     }
+    //微分先行以及不完全微分
+    D_output_2 = pid.parameter.kd * (pid.error.current - pid.error.previous);
+    D_output_3 = -pid.parameter.kd * (pid.actual - pid.actual_previous);
+    D_output = -((1-a) * pid.parameter.kd * (pid.actual - pid.actual_previous) + a * D_output);
     //pid计算
     pid.output =
             pid.parameter.kp * pid.error.current +
             pid.parameter.ki * pid.error.integral +
-            pid.parameter.kd * (pid.error.current - pid.error.previous);
+            D_output;
 #endif
     //输出限幅
     if(pid.output >= Output_Upper_Limit)
