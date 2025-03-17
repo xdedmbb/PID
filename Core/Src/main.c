@@ -48,9 +48,8 @@
 
 /* USER CODE BEGIN PV */
 extern int16_t actual;
-extern float D_output;
-extern float D_output_2;
-extern float D_output_3;
+
+extern PID pid;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -120,7 +119,7 @@ int main(void) {
         //oled show
         show();
         //serial view
-        Uart_FormatSend_unblock(&huart1, "%d,%d,%d,%f,%f,%f\n", (int) PID_Target_Get(), actual, (int) PID_Output_Get(),D_output,D_output_2,D_output_3);
+        Uart_FormatSend_unblock(&huart1, "%d,%d,%d,%f,%f,%f\n", (int) PID_Target_Get(pid), actual, (int) PID_Output_Get(pid));
         /* USER CODE END WHILE */
 
         /* USER CODE BEGIN 3 */

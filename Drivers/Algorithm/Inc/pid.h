@@ -11,17 +11,8 @@
 
 #include "main.h"
 
-//#define PID_INCREMENT_ENABLE
-//根据你的测量波动范围来定
-//这边我为电压测量加了滤波 | 值的波动范围比较小
-#define KI_Fault_Tolerance_Range        0.003
-#define Error_Fault_Tolerance_Range     3
-#define FUNCTION(x)                     1.0/(0.2 * fabs(x) + 1)
-//#define FUNCTION(x)                   1
-#define Output_Upper_Limit              100
-
 typedef struct {
-    float previous2;
+    float previous2;//增量式PID要用
     float previous;
     float current;
     float integral;
@@ -30,24 +21,39 @@ typedef struct {
     float kp;
     float ki;
     float kd;
+    float filter_for_D;//微分先行的互补滤波器的参数
+//    @note 当误差小于容忍范围时清零
+    float error_tolerance_range;//误差容忍范围
+    float Gearshift_Integral;//变速积分的比例系数
 }PID_Parameter;
+typedef  struct {
+    float target;//PID目标值
+    float actual;//PID实际输入值
+    float actual_previous;//PID上次实际输入值 -- 用于微分先行
+}PID_Input;
+typedef  struct {
+    float value;
+    float variation;//增量式PID要用
+    float upper_limit;//输出限幅用
+    float D;//微分先行的D项部分
+}PID_Output;
 typedef void (*Pid_Control)(float);
+typedef float (*Pid_Gearshift_Integral)(float);
 typedef struct {
-    float target;
-    float actual;
-    float actual_previous;
-    float output;
-    float output_variation;
+    PID_Input  input;
+    PID_Output output;
     PID_Parameter parameter;
     PID_Error error;
     Pid_Control pidControl;
+    Pid_Gearshift_Integral pidGearshiftIntegral;
 }PID;
 
-void PID_Init(float kp,float ki,float kd,Pid_Control pidControl);
-void PID_Parameter_Set(float kp,float ki,float kd);
-PID_Parameter PID_Parameter_Get(void);
-void PID_Target_Set(float target);
-float PID_Target_Get(void);
-void PID_Regulation(float actual);
-float PID_Output_Get(void);
+void PID_Init(PID* pid,float kp,float ki,float kd,float output_upper_limit,float parameter_filter_for_D,float error_tolerance_range,Pid_Control pidControl,Pid_Gearshift_Integral pidGearshiftIntegral);
+void PID_Parameter_Set(PID* pid,float kp,float ki,float kd);
+void PID_Target_Set(PID* pid,float target);
+float PID_Target_Get(PID pid);
+float PID_Output_Get(PID pid);
+void PID_Regulation_Position(PID* pid,float actual);
+void PID_Regulation_Incremental(PID* pid,float actual);
+
 #endif /* __PID_H_ */

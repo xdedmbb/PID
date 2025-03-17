@@ -42,6 +42,7 @@
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN PV */
 int16_t actual = 0;
+extern PID pid;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -238,7 +239,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
             count = 0;
             actual += Encoder_Read_and_clear();
             //pid regulation
-            PID_Regulation(actual);
+            PID_Regulation_Position(&pid,actual);
             //旋钮控制 调节pid参数
             RP_Read_And_filter_RUN();
             pid_control();

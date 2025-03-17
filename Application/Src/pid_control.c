@@ -7,7 +7,10 @@
  */
 
 #include <pid_control.h>
-
+#include "math.h"
+//根据你的测量波动范围来定
+//这边我为电压测量加了滤波 | 值的波动范围比较小
+#define KI_Fault_Tolerance_Range        0.003
 
 #define Error_Estimate 500
 #define Error_Measure  30
@@ -16,6 +19,7 @@ Kalman filter_rp1;
 Kalman filter_rp2;
 Kalman filter_rp3;
 Kalman filter_rp4;
+PID pid;
 
 static void pidcontrol(float output) {
 //    if((int)PID_Target_Get() == 0){
@@ -25,11 +29,14 @@ static void pidcontrol(float output) {
 //    }
     Motor_set_PWM((int) output);
 }
+static float pidGearshiftIntegral(float error){
+    return 1.0/(0.2 * fabs(error) + 1);
+}
 void pid_contorl_init(void){
     //Motor init
     Motor_init();
     //PID init
-    PID_Init(0.5, 0.2, 0, pidcontrol);
+    PID_Init(&pid,0.5, 0.2, 0, 100,0.6,3,pidcontrol,pidGearshiftIntegral);
     //Encoder init
     Encoder_init();
     //RP init
@@ -46,9 +53,14 @@ void RP_Read_And_filter_RUN(void){
     Kalman_calculate(&filter_rp3,(float )RP_Get_value(3));
     Kalman_calculate(&filter_rp4,(float )RP_Get_value(4));
 }
-void pid_control(void){
-    PID_Parameter_Set((float )(filter_rp1.value.estimate.current / 4095.0 * 0.5),
-                      (float )(filter_rp2.value.estimate.current / 4095.0 * 0.5),
-                      (float )(filter_rp3.value.estimate.current / 4095.0 * 0.5));
-    PID_Target_Set((float )(filter_rp4.value.estimate.current / 4095.0 * 816 -408));
+void pid_control(void) {
+    if ((fabs((double) (pid.parameter.ki)) > KI_Fault_Tolerance_Range)) {
+        pid.parameter.ki = 0;
+    }
+    PID_Parameter_Set(&pid,
+                      (float) (filter_rp1.value.estimate.current / 4095.0 * 0.5),
+                      (float) (filter_rp2.value.estimate.current / 4095.0 * 0.5),
+                      (float) (filter_rp3.value.estimate.current / 4095.0 * 0.5));
+    PID_Target_Set(&pid,
+                   (float) (filter_rp4.value.estimate.current / 4095.0 * 816 - 408));
 }
