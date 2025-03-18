@@ -11,7 +11,8 @@
 #include "math.h"
 
 /**
- * PID参数修改
+ * PID 参数设置
+ * @param pid
  * @param kp
  * @param ki
  * @param kd
@@ -21,12 +22,27 @@ void PID_Parameter_Set(PID* pid,float kp,float ki,float kd){
     pid->parameter.ki = ki;
     pid->parameter.kd = kd;
 }
+/**
+ * 输出限幅上限设置
+ * @param pid
+ * @param output_upper_limit
+ */
 static void PID_OutPut_Upper_Limit_Set(PID *pid,float output_upper_limit){
     pid->output.upper_limit = output_upper_limit;
 }
+/**
+ * 微分先行互补滤波器参数设置
+ * @param pid
+ * @param parameter_filter_for_D
+ */
 static void PID_Differential_Parameter_Set(PID* pid,float parameter_filter_for_D){
     pid->parameter.filter_for_D = parameter_filter_for_D;
 }
+/**
+ * 误差容忍范围设置
+ * @param pid
+ * @param error_tolerance_range
+ */
 static void PID_Error_Tolerance_Range_Set(PID *pid,float error_tolerance_range){
     pid->parameter.error_tolerance_range = error_tolerance_range;
 }
@@ -49,7 +65,6 @@ void PID_Init(PID* pid,float kp,float ki,float kd,float output_upper_limit,float
     if(pidGearshiftIntegral != NULL)
         pid->pidGearshiftIntegral = pidGearshiftIntegral;
 }
-
 /**
  * 对外提供的Target接口
  * @param target
@@ -67,27 +82,47 @@ float PID_Target_Get(PID pid){
 float PID_Output_Get(PID pid){
     return pid.output.value;
 }
-
+/**
+ * PID输出限幅
+ * @param pid
+ */
 static void PID_OutPut_Limit(PID* pid){
     if(pid->output.value >= pid->output.upper_limit)
         pid->output.value = pid->output.upper_limit;
     else if(pid->output.value <= -pid->output.upper_limit)
         pid->output.value = -pid->output.upper_limit;
 }
-static void PID_Differential_Independent(PID* pid){
+/**
+ * 微分先行和互补滤波 -- 位置式PID
+ * @param pid
+ */
+static void PID_Differential_Independent_Position(PID* pid){
     pid->output.D = -((1-pid->parameter.filter_for_D) * pid->parameter.kd * (pid->input.actual - pid->input.actual_previous) + pid->parameter.filter_for_D * pid->output.D);
 }
+/**
+ * 误差过滤
+ * @param pid
+ * @note  过滤可容忍的误差
+ */
 static void PID_Error_Filter(PID *pid){
     if(abs((int)(pid->error.current)) <= (int)pid->parameter.error_tolerance_range){
         pid->error.current = 0;
     }
 }
+/**
+ * 变速积分
+ * @param pid
+ * @note  防止积分饱和 防止积分项累计过快
+ */
 static void PID_KI_Gearshift_Integral(PID *pid){
-    pid->parameter.Gearshift_Integral = pid->pidGearshiftIntegral(pid->error.current);
-    pid->error.integral += pid->parameter.Gearshift_Integral * pid->error.current;
+    if(fabs((double)(pid->parameter.ki)) >0.01) {
+        pid->parameter.Gearshift_Integral = pid->pidGearshiftIntegral(pid->error.current);
+        pid->error.integral += pid->parameter.Gearshift_Integral * pid->error.current;
+    }
 }
 /**
  * PID调控 - 位置式
+ * @param pid
  * @param actual
  * @note  需要间隔ms级执行PID调控
  */
@@ -104,7 +139,7 @@ void PID_Regulation_Position(PID* pid,float actual){
     //变速积分
     PID_KI_Gearshift_Integral(pid);
     //微分先行以及不完全微分
-    PID_Differential_Independent(pid);
+    PID_Differential_Independent_Position(pid);
     //pid计算
     pid->output.value =
             pid->parameter.kp * pid->error.current +
@@ -116,45 +151,40 @@ void PID_Regulation_Position(PID* pid,float actual){
     pid->pidControl(pid->output.value);
 }
 /**
+ * 微分先行和互补滤波 -- 增量式PID
+ * @param pid
+ */
+static void PID_Differential_Independent_Incremental(PID* pid){
+    pid->output.D = -((1-pid->parameter.filter_for_D) * pid->parameter.kd * (pid->input.actual - 2 * pid->input.actual_previous + pid->input.actual_previous2) + pid->parameter.filter_for_D * pid->output.D);
+}
+/**
  * PID调控 - 增量式
+ * @param pid
  * @param actual
  * @note  需要间隔ms级执行PID调控
  */
 void PID_Regulation_Incremental(PID* pid,float actual){
-//    //获取当前实际值
-//    pid->input.actual_previous = pid->input.actual;
-//    pid->input.actual = actual;
-//    //误差计算
-//    pid->error.previous2 = pid->error.previous;
-//    pid->error.previous  = pid->error.current;
-//    pid->error.current   = pid->input.target - pid->input.actual;
-//#ifdef PID_INCREMENT_ENABLE
-//    if((fabs((double)(pid.parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid.error.current)) <= Error_Fault_Tolerance_Range))
-//        pid.error.current = 0;
-//    pid.output_variation =
-//            pid.parameter.kp * (pid.error.current - pid.error.previous) +
-//            pid.parameter.ki * pid.error.current +
-//            pid.parameter.kd * (pid.error.current - 2 * pid.error.previous + pid.error.previous2);
-//    pid.output = pid.output + pid.output_variation;
-//#else
-//    //误差积分
-//    if((fabs((double)(pid->parameter.ki)) > KI_Fault_Tolerance_Range)&&(abs((int)(pid->error.current)) >= Error_Fault_Tolerance_Range)) {
-//        //变速积分
-//        C = FUNCTION(pid->error.current);
-//        pid->error.integral += C * pid->error.current;
-//    }
-//    //微分先行以及不完全微分
-//
-//    pid->output.D = -((1-a) * pid->parameter.kd * (pid->input.actual - pid->input.actual_previous) + a * pid->output.D);
-//    //pid计算
-//    pid->output.value =
-//            pid->parameter.kp * pid->error.current +
-//            pid->parameter.ki * pid->error.integral +
-//            pid->output.D;
-//#endif
-//    //输出限幅
-//    PID_OutPut_Limit(pid);
-//    //进行实际的PID控制
-//    pid->pidControl(pid->output.value);
+    //获取当前实际值
+    pid->input.actual_previous2 = pid->input.actual_previous;
+    pid->input.actual_previous = pid->input.actual;
+    pid->input.actual = actual;
+    //误差计算
+    pid->error.previous2 = pid->error.previous;
+    pid->error.previous  = pid->error.current;
+    pid->error.current   = pid->input.target - pid->input.actual;
+    //误差过滤，过滤更极小的那部分误差
+    PID_Error_Filter(pid);
+    //微分先行以及不完全微分
+    PID_Differential_Independent_Incremental(pid);
+    //pid计算
+    pid->output.variation =
+            pid->parameter.kp * (pid->error.current - pid->error.previous) +
+            pid->parameter.ki * pid->error.current +
+            pid->output.D;
+    pid->output.value = pid->output.value + pid->output.variation;
+    //输出限幅
+    PID_OutPut_Limit(pid);
+    //进行实际的PID控制
+    pid->pidControl(pid->output.value);
 }
 

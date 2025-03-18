@@ -237,9 +237,12 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
         count ++;
         if(count >= 50){
             count = 0;
-            actual += Encoder_Read_and_clear();
+            //定位置PID
+//            actual += Encoder_Read_and_clear();
+            actual = Encoder_Read_and_clear();
             //pid regulation
             PID_Regulation_Position(&pid,actual);
+//            PID_Regulation_Incremental(&pid,actual);
             //旋钮控制 调节pid参数
             RP_Read_And_filter_RUN();
             pid_control();

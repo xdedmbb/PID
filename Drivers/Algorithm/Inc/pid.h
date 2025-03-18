@@ -29,7 +29,8 @@ typedef struct {
 typedef  struct {
     float target;//PID目标值
     float actual;//PID实际输入值
-    float actual_previous;//PID上次实际输入值 -- 用于微分先行
+    float actual_previous;//PID上次实际输入值  -- 用于微分先行
+    float actual_previous2;//PID上次实际输入值 -- 用于增量式PID微分先行
 }PID_Input;
 typedef  struct {
     float value;
