@@ -39,7 +39,7 @@ void pid_contorl_init(void){
     //Motor init
     Motor_init();
     //PID init
-    PID_Init(&pid,0.5, 0.2, 0, 100,0.6,3,pidcontrol,pidGearshiftIntegral);
+    PID_Init(&pid,0.5, 0.2, 0,5, 100,0.6,3,pidcontrol,pidGearshiftIntegral);
     //Encoder init
     Encoder_init();
     //RP init

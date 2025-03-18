@@ -23,6 +23,15 @@ void PID_Parameter_Set(PID* pid,float kp,float ki,float kd){
     pid->parameter.kd = kd;
 }
 /**
+ * 输出偏移设置
+ * @param pid
+ * @param offset
+ * @note  offset的值变大  error_tolerance_range应相应变大
+ */
+static void PID_Output_Offset_Set(PID *pid, float offset){
+    pid->output.offset = offset;
+}
+/**
  * 输出限幅上限设置
  * @param pid
  * @param output_upper_limit
@@ -53,10 +62,11 @@ static void PID_Error_Tolerance_Range_Set(PID *pid,float error_tolerance_range){
  * @param kd
  * @param pidControl
  */
-void PID_Init(PID* pid,float kp,float ki,float kd,float output_upper_limit,float parameter_filter_for_D,float error_tolerance_range,Pid_Control pidControl,Pid_Gearshift_Integral pidGearshiftIntegral){
+void PID_Init(PID* pid,float kp,float ki,float kd,float output_offset,float output_upper_limit,float parameter_filter_for_D,float error_tolerance_range,Pid_Control pidControl,Pid_Gearshift_Integral pidGearshiftIntegral){
     pid->parameter.kp = kp;
     pid->parameter.ki = ki;
     pid->parameter.kd = kd;
+    PID_Output_Offset_Set(pid,output_offset);
     PID_OutPut_Upper_Limit_Set(pid,output_upper_limit);
     PID_Differential_Parameter_Set(pid,parameter_filter_for_D);
     PID_Error_Tolerance_Range_Set(pid,error_tolerance_range);
@@ -120,6 +130,15 @@ static void PID_KI_Gearshift_Integral(PID *pid){
         pid->error.integral += pid->parameter.Gearshift_Integral * pid->error.current;
     }
 }
+static void PID_Output_Offset(PID *pid){
+    if(pid->output.value >= pid->output.offset/10){
+        pid->output.value = pid->output.value + pid->output.offset;
+    }else if(pid->output.value <= pid->output.offset/10){
+        pid->output.value = pid->output.value - pid->output.offset;
+    }else{
+        pid->output.value = 0;
+    }
+}
 /**
  * PID调控 - 位置式
  * @param pid
@@ -145,6 +164,8 @@ void PID_Regulation_Position(PID* pid,float actual){
             pid->parameter.kp * pid->error.current +
             pid->parameter.ki * pid->error.integral +
             pid->output.D;
+    //输出偏移
+    PID_Output_Offset(pid);
     //输出限幅
     PID_OutPut_Limit(pid);
     //进行实际的PID控制
@@ -182,6 +203,8 @@ void PID_Regulation_Incremental(PID* pid,float actual){
             pid->parameter.ki * pid->error.current +
             pid->output.D;
     pid->output.value = pid->output.value + pid->output.variation;
+    //输出偏移
+    PID_Output_Offset(pid);
     //输出限幅
     PID_OutPut_Limit(pid);
     //进行实际的PID控制

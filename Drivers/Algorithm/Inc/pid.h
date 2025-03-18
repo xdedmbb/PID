@@ -34,6 +34,7 @@ typedef  struct {
 }PID_Input;
 typedef  struct {
     float value;
+    float offset;
     float variation;//增量式PID要用
     float upper_limit;//输出限幅用
     float D;//微分先行的D项部分
@@ -49,7 +50,7 @@ typedef struct {
     Pid_Gearshift_Integral pidGearshiftIntegral;
 }PID;
 
-void PID_Init(PID* pid,float kp,float ki,float kd,float output_upper_limit,float parameter_filter_for_D,float error_tolerance_range,Pid_Control pidControl,Pid_Gearshift_Integral pidGearshiftIntegral);
+void PID_Init(PID* pid,float kp,float ki,float kd,float output_offset,float output_upper_limit,float parameter_filter_for_D,float error_tolerance_range,Pid_Control pidControl,Pid_Gearshift_Integral pidGearshiftIntegral);
 void PID_Parameter_Set(PID* pid,float kp,float ki,float kd);
 void PID_Target_Set(PID* pid,float target);
 float PID_Target_Get(PID pid);
