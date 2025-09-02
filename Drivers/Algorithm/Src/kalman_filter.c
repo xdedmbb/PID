@@ -1,16 +1,21 @@
-/*
- * kalman_filter.c
- *
- *  Created on: Jul 14, 2024
- *      Author: 废话文学创始人
- *     version: v1.1
+/**
+ * @file kalman_filter.c
+ * @brief 单变量卡尔曼滤波器实现
+ * @author 废话文学创始人
+ * @version 1.1
+ * @date 2024-07-14
  */
+
 #include "kalman_filter.h"
 #include <stdlib.h>
 #include <math.h>
 
 /**
- * 完整的卡尔曼滤波器初始化
+ * @brief 初始化卡尔曼滤波器
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
+ * @param[in] initial_estimate 初始估计值
+ * @param[in] error_estimate 初始估计误差
+ * @param[in] error_measure 测量误差
  */
 void Kalman_Init(Kalman *kalman, float initial_estimate, float error_estimate, float error_measure)
 {
@@ -23,11 +28,12 @@ void Kalman_Init(Kalman *kalman, float initial_estimate, float error_estimate, f
 }
 
 /**
- * 设置初始状态的估计误差和观测误差
- * @param error_estimate
- * @param error_measure
- * @note  估计误差动态变化 但会将初始估计误差保留
- * @note  观测误差一般不变
+ * @brief 设置卡尔曼滤波器误差参数
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
+ * @param[in] error_estimate 估计误差
+ * @param[in] error_measure 测量误差
+ * @note 估计误差动态变化，但会将初始估计误差保留
+ * @note 观测误差一般保持不变
  */
 void Kalman_Error_Set(Kalman *kalman, float error_estimate, float error_measure)
 {
@@ -37,9 +43,10 @@ void Kalman_Error_Set(Kalman *kalman, float error_estimate, float error_measure)
 }
 
 /**
- * 设置观测量
- * @param value_measure
- * @note  必须预先设置一次
+ * @brief 设置观测量
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
+ * @param[in] value_measure 测量值
+ * @note 必须预先设置一次
  */
 void Kalman_Value_Measure_Set(Kalman *kalman, float value_measure)
 {
@@ -47,7 +54,8 @@ void Kalman_Value_Measure_Set(Kalman *kalman, float value_measure)
 }
 
 /**
- * 更新卡尔曼系数
+ * @brief 更新卡尔曼增益系数
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
  */
 static void Kalman_Gain_Update(Kalman *kalman)
 {
@@ -55,7 +63,8 @@ static void Kalman_Gain_Update(Kalman *kalman)
 }
 
 /**
- * 更新当前估计值
+ * @brief 更新当前估计值
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
  */
 static void Kalman_Value_Estimate_Update(Kalman *kalman)
 {
@@ -64,7 +73,8 @@ static void Kalman_Value_Estimate_Update(Kalman *kalman)
 }
 
 /**
- * 更新估计误差
+ * @brief 更新估计误差
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
  */
 static void Kalman_Error_Estimate_Update(Kalman *kalman)
 {
@@ -72,19 +82,21 @@ static void Kalman_Error_Estimate_Update(Kalman *kalman)
 }
 
 /**
- * 重新定位估计值
- * @param kalman
- * @note  此函数是实现动态跟踪的关键
+ * @brief 重新定位估计值
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
+ * @note 此函数是实现动态跟踪的关键
  */
 static void Kalman_Clear(Kalman *kalman)
 {
     kalman->error_estimate_buf = kalman->error.estimate;
 }
+
 /**
- * 卡尔曼滤波算法
- * @param value_measure 测量到的观测值
- * @note  在计算前调用Kalman_Error_Set来设置参数
- * @note  在计算前调用Kalman_Value_Measure_Set来奠定基调
+ * @brief 执行卡尔曼滤波计算
+ * @param[in,out] kalman 卡尔曼滤波器结构体指针
+ * @param[in] value_measure 测量到的观测值
+ * @note 在计算前调用Kalman_Error_Set来设置参数
+ * @note 在计算前调用Kalman_Value_Measure_Set来奠定基调
  */
 void Kalman_calculate(Kalman *kalman, float value_measure)
 {
@@ -99,9 +111,10 @@ void Kalman_calculate(Kalman *kalman, float value_measure)
 }
 
 /**
- * 获取当前的估计值
+ * @brief 获取当前的估计值
+ * @param[in] kalman 卡尔曼滤波器结构体
  * @return 本次计算后的估计值
- * @note   如果实际值不变估计值应当有收敛的趋势
+ * @note 如果实际值不变，估计值应当有收敛的趋势
  */
 float Kalman_Value_Estimate_Get(Kalman kalman)
 {

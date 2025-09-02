@@ -1,21 +1,21 @@
-/*
- * pid.c
- *
- *  Created on: Jul 14, 2024
- *      Author: 废话文学创始人
- *     version: v1.0
- * @note 位置式pid/增量式pid
+/**
+ * @file pid.c
+ * @brief PID controller implementation (positional and incremental forms)
+ * @author 废话文学创始人
+ * @version v1.0
+ * @date 2024-07-14
+ * @note Supports positional PID and incremental PID with various enhancements
  */
 #include <pid.h>
 #include <stdlib.h>
 #include "math.h"
 
 /**
- * PID 参数设置
- * @param pid
- * @param kp
- * @param ki
- * @param kd
+ * @brief Set PID parameters (Kp, Ki, Kd)
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] kp Proportional gain
+ * @param[in] ki Integral gain
+ * @param[in] kd Derivative gain
  */
 void PID_Parameter_Set(PID *pid, float kp, float ki, float kd)
 {
@@ -24,48 +24,54 @@ void PID_Parameter_Set(PID *pid, float kp, float ki, float kd)
     pid->parameter.kd = kd;
 }
 /**
- * 输出偏移设置
- * @param pid
- * @param offset
- * @note  offset的值变大  error_tolerance_range应相应变大
+ * @brief Set output offset for static friction compensation
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] offset Output offset value
+ * @note Larger offset values require larger error tolerance range
  */
 static void PID_Output_Offset_Set(PID *pid, float offset)
 {
     pid->output.offset = offset;
 }
 /**
- * 输出限幅上限设置
- * @param pid
- * @param output_upper_limit
+ * @brief Set upper limit for output saturation
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] output_upper_limit Maximum output value
  */
 static void PID_OutPut_Upper_Limit_Set(PID *pid, float output_upper_limit)
 {
     pid->output.upper_limit = output_upper_limit;
 }
 /**
- * 微分先行互补滤波器参数设置
- * @param pid
- * @param parameter_filter_for_D
+ * @brief Set complementary filter parameter for derivative term
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] parameter_filter_for_D Filter parameter (0.0 to 1.0)
  */
 static void PID_Differential_Parameter_Set(PID *pid, float parameter_filter_for_D)
 {
     pid->parameter.filter_for_D = parameter_filter_for_D;
 }
 /**
- * 误差容忍范围设置
- * @param pid
- * @param error_tolerance_range
+ * @brief Set error tolerance range for error filtering
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] error_tolerance_range Error threshold for filtering
  */
 static void PID_Error_Tolerance_Range_Set(PID *pid, float error_tolerance_range)
 {
     pid->parameter.error_tolerance_range = error_tolerance_range;
 }
 /**
- * PID初始化函数
- * @param kp
- * @param ki
- * @param kd
- * @param pidControl
+ * @brief Initialize PID controller with all parameters
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] kp Proportional gain
+ * @param[in] ki Integral gain
+ * @param[in] kd Derivative gain
+ * @param[in] output_offset Output offset for friction compensation
+ * @param[in] output_upper_limit Maximum output limit
+ * @param[in] parameter_filter_for_D Derivative filter parameter
+ * @param[in] error_tolerance_range Error filtering threshold
+ * @param[in] pidControl Callback function for actual control output
+ * @param[in] pidGearshiftIntegral Callback function for variable integral gain (NULL if not used)
  */
 void PID_Init(PID *pid, float kp, float ki, float kd, float output_offset, float output_upper_limit, float parameter_filter_for_D, float error_tolerance_range, Pid_Control pidControl, Pid_Gearshift_Integral pidGearshiftIntegral)
 {
@@ -82,28 +88,35 @@ void PID_Init(PID *pid, float kp, float ki, float kd, float output_offset, float
         pid->pidGearshiftIntegral = pidGearshiftIntegral;
 }
 /**
- * 对外提供的Target接口
- * @param target
+ * @brief Set target value for PID controller
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] target Desired setpoint value
  */
 void PID_Target_Set(PID *pid, float target)
 {
     pid->input.target = target;
 }
+/**
+ * @brief Get current target value from PID controller
+ * @param[in] pid PID controller instance
+ * @return Current target value
+ */
 float PID_Target_Get(PID pid)
 {
     return pid.input.target;
 }
 /**
- * 对外提供的Target接口
- * @return output
+ * @brief Get current output value from PID controller
+ * @param[in] pid PID controller instance
+ * @return Current output value
  */
 float PID_Output_Get(PID pid)
 {
     return pid.output.value;
 }
 /**
- * PID输出限幅
- * @param pid
+ * @brief Apply output saturation limits
+ * @param[in,out] pid Pointer to PID controller instance
  */
 static void PID_OutPut_Limit(PID *pid)
 {
@@ -113,17 +126,18 @@ static void PID_OutPut_Limit(PID *pid)
         pid->output.value = -pid->output.upper_limit;
 }
 /**
- * 微分先行和互补滤波 -- 位置式PID
- * @param pid
+ * @brief Apply derivative independent filtering for positional PID
+ * @param[in,out] pid Pointer to PID controller instance
+ * @note Uses complementary filter for derivative term
  */
 static void PID_Differential_Independent_Position(PID *pid)
 {
     pid->output.D = -((1 - pid->parameter.filter_for_D) * pid->parameter.kd * (pid->input.actual - pid->input.actual_previous) + pid->parameter.filter_for_D * pid->output.D);
 }
 /**
- * 误差过滤
- * @param pid
- * @note  过滤可容忍的误差
+ * @brief Filter small errors below tolerance threshold
+ * @param[in,out] pid Pointer to PID controller instance
+ * @note Errors within tolerance range are set to zero
  */
 static void PID_Error_Filter(PID *pid)
 {
@@ -133,10 +147,11 @@ static void PID_Error_Filter(PID *pid)
     }
 }
 /**
- * 变速积分
- * @param pid
- * @note  防止积分饱和 防止积分项累计过快
+ * @brief Apply variable integral gain (anti-windup)
+ * @param[in,out] pid Pointer to PID controller instance
+ * @note Prevents integral windup and excessive integral accumulation
  */
+
 static void PID_KI_Gearshift_Integral(PID *pid)
 {
     if (fabs((double)(pid->parameter.ki)) > 0.01)
@@ -146,11 +161,9 @@ static void PID_KI_Gearshift_Integral(PID *pid)
     }
 }
 /**
- * 输出偏移
- * @param pid
- * @note  用于克服静态摩擦力
- * @note  当输出值很小时，直接置零
- * @note  /10是因为偏移和死区的PWM比例大概是10:1
+ * @brief Apply output offset for static friction compensation
+ * @param[in,out] pid Pointer to PID controller instance
+ * @note Adds offset to overcome static friction, sets to zero for very small outputs
  */
 static void PID_Output_Offset(PID *pid)
 {
@@ -168,10 +181,10 @@ static void PID_Output_Offset(PID *pid)
     }
 }
 /**
- * PID调控 - 位置式
- * @param pid
- * @param actual
- * @note  需要间隔ms级执行PID调控
+ * @brief Execute positional PID regulation
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] actual Current measured value
+ * @note Should be called at regular intervals (millisecond level)
  */
 void PID_Regulation_Position(PID *pid, float actual)
 {
@@ -201,18 +214,18 @@ void PID_Regulation_Position(PID *pid, float actual)
     pid->pidControl(pid->output.value);
 }
 /**
- * 微分先行和互补滤波 -- 增量式PID
- * @param pid
+ * @brief Apply derivative independent filtering for incremental PID
+ * @param[in,out] pid Pointer to PID controller instance
  */
 static void PID_Differential_Independent_Incremental(PID *pid)
 {
     pid->output.D = -((1 - pid->parameter.filter_for_D) * pid->parameter.kd * (pid->input.actual - 2 * pid->input.actual_previous + pid->input.actual_previous2) + pid->parameter.filter_for_D * pid->output.D);
 }
 /**
- * PID调控 - 增量式
- * @param pid
- * @param actual
- * @note  需要间隔ms级执行PID调控
+ * @brief Execute incremental PID regulation
+ * @param[in,out] pid Pointer to PID controller instance
+ * @param[in] actual Current measured value
+ * @note Should be called at regular intervals (millisecond level)
  */
 void PID_Regulation_Incremental(PID *pid, float actual)
 {

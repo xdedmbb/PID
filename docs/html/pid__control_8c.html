@@ -1,0 +1,202 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.14.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PID_Study_doc: E:/STM32CubeIDEWorkspace/noRTOS/PID_Study/Application/Src/pid_control.c 文件参考</title>
+<link rel="icon" href="Doxygen-55px.png" type="image/x-icon" />
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="Doxygen-55px.png"/></td>
+  <td id="projectalign">
+   <div id="projectname">PID_Study_doc<span id="projectnumber">&#160;v1.0.0</span>
+   </div>
+   <div id="projectbrief">PID_Study_doc</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 制作者 Doxygen 1.14.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','搜索',false);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">载入中...</div>
+<div class="SRStatus" id="Searching">搜索中...</div>
+<div class="SRStatus" id="NoMatches">未找到</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a href="dir_0c97d201d54b8b5817233953fc3aadb6.html">STM32CubeIDEWorkspace</a></li><li class="navelem"><a href="dir_f3310f12da31771255acec658cd4246d.html">noRTOS</a></li><li class="navelem"><a href="dir_8022218a35d1971722714ae72b00e870.html">PID_Study</a></li><li class="navelem"><a href="dir_b7c3cf9f5adfeb525e784912466e32c3.html">Application</a></li><li class="navelem"><a href="dir_6b144432ad92fa805551d659b4a3aa4e.html">Src</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#define-members">宏定义</a> &#124;
+<a href="#func-members">函数</a> &#124;
+<a href="#var-members">变量</a>  </div>
+  <div class="headertitle"><div class="title">pid_control.c 文件参考</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>PID控制及相关滤波功能实现  
+<a href="#details">更多...</a></p>
+<div class="textblock"><code>#include &lt;<a class="el" href="pid__control_8h_source.html">pid_control.h</a>&gt;</code><br />
+<code>#include &quot;math.h&quot;</code><br />
+</div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+宏定义</h2></td></tr>
+<tr class="memitem:a90d3e41236106ee0db55941e1224abd3" id="r_a90d3e41236106ee0db55941e1224abd3"><td class="memItemLeft" align="right" valign="top"><a id="a90d3e41236106ee0db55941e1224abd3" name="a90d3e41236106ee0db55941e1224abd3"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>KP_Fault_Tolerance_Range</b>&#160;&#160;&#160;0.003</td></tr>
+<tr class="memitem:a3e1b0741da30d880f0e2917fccfc7fb8" id="r_a3e1b0741da30d880f0e2917fccfc7fb8"><td class="memItemLeft" align="right" valign="top"><a id="a3e1b0741da30d880f0e2917fccfc7fb8" name="a3e1b0741da30d880f0e2917fccfc7fb8"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>KI_Fault_Tolerance_Range</b>&#160;&#160;&#160;0.003</td></tr>
+<tr class="memitem:a4061e495b9809d2f64d316dd3d9bf171" id="r_a4061e495b9809d2f64d316dd3d9bf171"><td class="memItemLeft" align="right" valign="top"><a id="a4061e495b9809d2f64d316dd3d9bf171" name="a4061e495b9809d2f64d316dd3d9bf171"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>KD_Fault_Tolerance_Range</b>&#160;&#160;&#160;0.003</td></tr>
+<tr class="memitem:a7212f6c2588268f3295f01ee504982cf" id="r_a7212f6c2588268f3295f01ee504982cf"><td class="memItemLeft" align="right" valign="top"><a id="a7212f6c2588268f3295f01ee504982cf" name="a7212f6c2588268f3295f01ee504982cf"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>Error_Estimate</b>&#160;&#160;&#160;500</td></tr>
+<tr class="memitem:a7435fbe4905b554cba4047e976378b67" id="r_a7435fbe4905b554cba4047e976378b67"><td class="memItemLeft" align="right" valign="top"><a id="a7435fbe4905b554cba4047e976378b67" name="a7435fbe4905b554cba4047e976378b67"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>Error_Measure</b>&#160;&#160;&#160;30</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:a64653f81bf0586ac0778e7be5923cc65" id="r_a64653f81bf0586ac0778e7be5923cc65"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64653f81bf0586ac0778e7be5923cc65">pid_contorl_init</a> (void)</td></tr>
+<tr class="memdesc:a64653f81bf0586ac0778e7be5923cc65"><td class="mdescLeft">&#160;</td><td class="mdescRight">PID控制系统初始化  <br /></td></tr>
+<tr class="memitem:a67f9b49312176b86ab50a20b5a6d2be1" id="r_a67f9b49312176b86ab50a20b5a6d2be1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67f9b49312176b86ab50a20b5a6d2be1">RP_Read_And_filter_RUN</a> (void)</td></tr>
+<tr class="memdesc:a67f9b49312176b86ab50a20b5a6d2be1"><td class="mdescLeft">&#160;</td><td class="mdescRight">RP采集并滤波运行  <br /></td></tr>
+<tr class="memitem:ab80f5344644c084ae9769a108438381b" id="r_ab80f5344644c084ae9769a108438381b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab80f5344644c084ae9769a108438381b">pid_control</a> (void)</td></tr>
+<tr class="memdesc:ab80f5344644c084ae9769a108438381b"><td class="mdescLeft">&#160;</td><td class="mdescRight">PID控制主流程  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+变量</h2></td></tr>
+<tr class="memitem:a901dd8dcbb75a97fcb43df22183906a8" id="r_a901dd8dcbb75a97fcb43df22183906a8"><td class="memItemLeft" align="right" valign="top"><a id="a901dd8dcbb75a97fcb43df22183906a8" name="a901dd8dcbb75a97fcb43df22183906a8"></a>
+<a class="el" href="struct_kalman.html">Kalman</a>&#160;</td><td class="memItemRight" valign="bottom"><b>filter_rp1</b></td></tr>
+<tr class="memitem:a28eefcd57e0ff80ff82cb98ed1730461" id="r_a28eefcd57e0ff80ff82cb98ed1730461"><td class="memItemLeft" align="right" valign="top"><a id="a28eefcd57e0ff80ff82cb98ed1730461" name="a28eefcd57e0ff80ff82cb98ed1730461"></a>
+<a class="el" href="struct_kalman.html">Kalman</a>&#160;</td><td class="memItemRight" valign="bottom"><b>filter_rp2</b></td></tr>
+<tr class="memitem:a54e5880fc87263b9011bcad995f5a7c3" id="r_a54e5880fc87263b9011bcad995f5a7c3"><td class="memItemLeft" align="right" valign="top"><a id="a54e5880fc87263b9011bcad995f5a7c3" name="a54e5880fc87263b9011bcad995f5a7c3"></a>
+<a class="el" href="struct_kalman.html">Kalman</a>&#160;</td><td class="memItemRight" valign="bottom"><b>filter_rp3</b></td></tr>
+<tr class="memitem:a6b3a94ed41a337f71505cb038becdef1" id="r_a6b3a94ed41a337f71505cb038becdef1"><td class="memItemLeft" align="right" valign="top"><a id="a6b3a94ed41a337f71505cb038becdef1" name="a6b3a94ed41a337f71505cb038becdef1"></a>
+<a class="el" href="struct_kalman.html">Kalman</a>&#160;</td><td class="memItemRight" valign="bottom"><b>filter_rp4</b></td></tr>
+<tr class="memitem:a748a9dfe6ca5dbeb9bfb514f5d753ffe" id="r_a748a9dfe6ca5dbeb9bfb514f5d753ffe"><td class="memItemLeft" align="right" valign="top"><a id="a748a9dfe6ca5dbeb9bfb514f5d753ffe" name="a748a9dfe6ca5dbeb9bfb514f5d753ffe"></a>
+<a class="el" href="struct_p_i_d.html">PID</a>&#160;</td><td class="memItemRight" valign="bottom"><b>pid</b></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">详细描述</h2>
+<div class="textblock"><p>PID控制及相关滤波功能实现 </p>
+<dl class="section author"><dt>作者</dt><dd>废话文学创始人 </dd></dl>
+<dl class="section version"><dt>版本</dt><dd>1.0 </dd></dl>
+<dl class="section date"><dt>日期</dt><dd>2024-07-14 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">函数说明</h2>
+<a id="a64653f81bf0586ac0778e7be5923cc65" name="a64653f81bf0586ac0778e7be5923cc65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64653f81bf0586ac0778e7be5923cc65">&#9670;&#160;</a></span>pid_contorl_init()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pid_contorl_init </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PID控制系统初始化 </p>
+<dl class="section note"><dt>注解</dt><dd>包括电机、PID、编码器、RP及卡尔曼滤波器初始化 </dd></dl>
+
+</div>
+</div>
+<a id="ab80f5344644c084ae9769a108438381b" name="ab80f5344644c084ae9769a108438381b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab80f5344644c084ae9769a108438381b">&#9670;&#160;</a></span>pid_control()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pid_control </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>PID控制主流程 </p>
+<dl class="section note"><dt>注解</dt><dd>根据滤波后的RP值设置PID参数和目标，并进行容错处理 </dd></dl>
+
+</div>
+</div>
+<a id="a67f9b49312176b86ab50a20b5a6d2be1" name="a67f9b49312176b86ab50a20b5a6d2be1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a67f9b49312176b86ab50a20b5a6d2be1">&#9670;&#160;</a></span>RP_Read_And_filter_RUN()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RP_Read_And_filter_RUN </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>RP采集并滤波运行 </p>
+<dl class="section note"><dt>注解</dt><dd>读取RP各通道并进行卡尔曼滤波 </dd></dl>
+
+</div>
+</div>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+制作者&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.14.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>

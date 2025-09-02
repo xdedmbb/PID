@@ -1,0 +1,295 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.14.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PID_Study_doc: E:/STM32CubeIDEWorkspace/noRTOS/PID_Study/Drivers/BSP/Inc/serial.h 文件参考</title>
+<link rel="icon" href="Doxygen-55px.png" type="image/x-icon" />
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="Doxygen-55px.png"/></td>
+  <td id="projectalign">
+   <div id="projectname">PID_Study_doc<span id="projectnumber">&#160;v1.0.0</span>
+   </div>
+   <div id="projectbrief">PID_Study_doc</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 制作者 Doxygen 1.14.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','搜索',false);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">载入中...</div>
+<div class="SRStatus" id="Searching">搜索中...</div>
+<div class="SRStatus" id="NoMatches">未找到</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><a href="dir_0c97d201d54b8b5817233953fc3aadb6.html">STM32CubeIDEWorkspace</a></li><li class="navelem"><a href="dir_f3310f12da31771255acec658cd4246d.html">noRTOS</a></li><li class="navelem"><a href="dir_8022218a35d1971722714ae72b00e870.html">PID_Study</a></li><li class="navelem"><a href="dir_17bc370c857333bc4166d76f67bb735c.html">Drivers</a></li><li class="navelem"><a href="dir_b62ba9d628590829d5c152676ba50098.html">BSP</a></li><li class="navelem"><a href="dir_a3931c23c62a4333dd07fbd46d82639c.html">Inc</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#define-members">宏定义</a> &#124;
+<a href="#func-members">函数</a>  </div>
+  <div class="headertitle"><div class="title">serial.h 文件参考</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>串口通信驱动接口头文件  
+<a href="#details">更多...</a></p>
+<div class="textblock"><code>#include &quot;main.h&quot;</code><br />
+<code>#include &lt;stdio.h&gt;</code><br />
+<code>#include &lt;stdarg.h&gt;</code><br />
+<code>#include &lt;string.h&gt;</code><br />
+</div>
+<p><a href="serial_8h_source.html">浏览该文件的源代码.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+宏定义</h2></td></tr>
+<tr class="memitem:a8c651ff98c42106f3a14ee4225677cc8" id="r_a8c651ff98c42106f3a14ee4225677cc8"><td class="memItemLeft" align="right" valign="top"><a id="a8c651ff98c42106f3a14ee4225677cc8" name="a8c651ff98c42106f3a14ee4225677cc8"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>TXBUFFERSIZE</b>&#160;&#160;&#160;100</td></tr>
+<tr class="memdesc:a8c651ff98c42106f3a14ee4225677cc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">输出字符串的最大长度 <br /></td></tr>
+<tr class="memitem:a29d12c67e4b6e0ff96d7aa793757b094" id="r_a29d12c67e4b6e0ff96d7aa793757b094"><td class="memItemLeft" align="right" valign="top"><a id="a29d12c67e4b6e0ff96d7aa793757b094" name="a29d12c67e4b6e0ff96d7aa793757b094"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>RXBUFFERSIZE</b>&#160;&#160;&#160;200</td></tr>
+<tr class="memdesc:a29d12c67e4b6e0ff96d7aa793757b094"><td class="mdescLeft">&#160;</td><td class="mdescRight">接收字符串的最大长度 <br /></td></tr>
+<tr class="memitem:a45ba202b05caf39795aeca91b0ae547e" id="r_a45ba202b05caf39795aeca91b0ae547e"><td class="memItemLeft" align="right" valign="top"><a id="a45ba202b05caf39795aeca91b0ae547e" name="a45ba202b05caf39795aeca91b0ae547e"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>TIMEOUT</b>&#160;&#160;&#160;HAL_MAX_DELAY</td></tr>
+<tr class="memdesc:a45ba202b05caf39795aeca91b0ae547e"><td class="mdescLeft">&#160;</td><td class="mdescRight">串口操作超时时间 <br /></td></tr>
+<tr class="memitem:a862ed0a24be27402a94f89e57a2ed8a3" id="r_a862ed0a24be27402a94f89e57a2ed8a3"><td class="memItemLeft" align="right" valign="top"><a id="a862ed0a24be27402a94f89e57a2ed8a3" name="a862ed0a24be27402a94f89e57a2ed8a3"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>UartSendString</b>&#160;&#160;&#160;<a class="el" href="#a499cd505bf70f88dd03d6f9704097ba3">Uart_FormatSend_unblock</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:a9feb27d0c85669bf4ae55525f19b91ae" id="r_a9feb27d0c85669bf4ae55525f19b91ae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9feb27d0c85669bf4ae55525f19b91ae">Uart_FormatSend_block</a> (UART_HandleTypeDef *huart, const char *format,...)</td></tr>
+<tr class="memdesc:a9feb27d0c85669bf4ae55525f19b91ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">格式化阻塞发送字符串到串口  <br /></td></tr>
+<tr class="memitem:a499cd505bf70f88dd03d6f9704097ba3" id="r_a499cd505bf70f88dd03d6f9704097ba3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a499cd505bf70f88dd03d6f9704097ba3">Uart_FormatSend_unblock</a> (UART_HandleTypeDef *huart, const char *format,...)</td></tr>
+<tr class="memdesc:a499cd505bf70f88dd03d6f9704097ba3"><td class="mdescLeft">&#160;</td><td class="mdescRight">格式化非阻塞发送字符串到串口  <br /></td></tr>
+<tr class="memitem:a8d8d3ce7f5845ab4a3aabb05cff2e859" id="r_a8d8d3ce7f5845ab4a3aabb05cff2e859"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d8d3ce7f5845ab4a3aabb05cff2e859">Uart_ReceiveToBuffer_block</a> (UART_HandleTypeDef *huart, uint16_t *RxLen_finally)</td></tr>
+<tr class="memdesc:a8d8d3ce7f5845ab4a3aabb05cff2e859"><td class="mdescLeft">&#160;</td><td class="mdescRight">阻塞方式接收数据到缓冲区  <br /></td></tr>
+<tr class="memitem:a5780f207d446657bace61d8d87d0a7c8" id="r_a5780f207d446657bace61d8d87d0a7c8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5780f207d446657bace61d8d87d0a7c8">Uart_ReceiveToBuffer_unblock</a> (UART_HandleTypeDef *huart)</td></tr>
+<tr class="memdesc:a5780f207d446657bace61d8d87d0a7c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">非阻塞方式接收数据到缓冲区  <br /></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">详细描述</h2>
+<div class="textblock"><p>串口通信驱动接口头文件 </p>
+<dl class="section author"><dt>作者</dt><dd>废话文学创始人 </dd></dl>
+<dl class="section version"><dt>版本</dt><dd>1.0 </dd></dl>
+<dl class="section date"><dt>日期</dt><dd>2024-02-25 </dd></dl>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">函数说明</h2>
+<a id="a9feb27d0c85669bf4ae55525f19b91ae" name="a9feb27d0c85669bf4ae55525f19b91ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9feb27d0c85669bf4ae55525f19b91ae">&#9670;&#160;</a></span>Uart_FormatSend_block()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Uart_FormatSend_block </td>
+          <td>(</td>
+          <td class="paramtype">UART_HandleTypeDef *</td>          <td class="paramname"><span class="paramname"><em>huart</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>...</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>格式化阻塞发送字符串到串口 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄 </td></tr>
+    <tr><td class="paramname">format</td><td>格式化字符串 </td></tr>
+    <tr><td class="paramname">...</td><td>可变参数</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>格式化阻塞发送字符串到串口</p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄 </td></tr>
+    <tr><td class="paramname">format</td><td>格式化字符串 </td></tr>
+    <tr><td class="paramname">...</td><td>可变参数 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a499cd505bf70f88dd03d6f9704097ba3" name="a499cd505bf70f88dd03d6f9704097ba3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a499cd505bf70f88dd03d6f9704097ba3">&#9670;&#160;</a></span>Uart_FormatSend_unblock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Uart_FormatSend_unblock </td>
+          <td>(</td>
+          <td class="paramtype">UART_HandleTypeDef *</td>          <td class="paramname"><span class="paramname"><em>huart</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>...</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>格式化非阻塞发送字符串到串口 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄 </td></tr>
+    <tr><td class="paramname">format</td><td>格式化字符串 </td></tr>
+    <tr><td class="paramname">...</td><td>可变参数</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>格式化非阻塞发送字符串到串口</p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄 </td></tr>
+    <tr><td class="paramname">format</td><td>格式化字符串 </td></tr>
+    <tr><td class="paramname">...</td><td>可变参数 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a8d8d3ce7f5845ab4a3aabb05cff2e859" name="a8d8d3ce7f5845ab4a3aabb05cff2e859"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d8d3ce7f5845ab4a3aabb05cff2e859">&#9670;&#160;</a></span>Uart_ReceiveToBuffer_block()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Uart_ReceiveToBuffer_block </td>
+          <td>(</td>
+          <td class="paramtype">UART_HandleTypeDef *</td>          <td class="paramname"><span class="paramname"><em>huart</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t *</td>          <td class="paramname"><span class="paramname"><em>RxLen_finally</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>阻塞方式接收数据到缓冲区 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄 </td></tr>
+    <tr><td class="paramname">RxLen_finally</td><td>最终接收长度指针</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>阻塞方式接收数据到缓冲区</p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄 </td></tr>
+    <tr><td class="paramname">RxLen_finally</td><td>最终接收到的实际数量指针 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a5780f207d446657bace61d8d87d0a7c8" name="a5780f207d446657bace61d8d87d0a7c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5780f207d446657bace61d8d87d0a7c8">&#9670;&#160;</a></span>Uart_ReceiveToBuffer_unblock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Uart_ReceiveToBuffer_unblock </td>
+          <td>(</td>
+          <td class="paramtype">UART_HandleTypeDef *</td>          <td class="paramname"><span class="paramname"><em>huart</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>非阻塞方式接收数据到缓冲区 </p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>非阻塞方式接收数据到缓冲区</p>
+<dl class="params"><dt>参数</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">huart</td><td>串口句柄 </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+制作者&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.14.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>
